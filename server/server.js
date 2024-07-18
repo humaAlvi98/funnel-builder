@@ -5,7 +5,7 @@ const bodyParser = require("body-parser");
 const app = express();
 
 const corsOptions = {
-  origin: 'http://localhost:3011' // Replace with your specific origin
+  origin: 'http://localhost:3000' // Replace with your specific origin
 };
 // ----inspector for debugging----- 
 // const inspector = require('inspector');
@@ -24,8 +24,13 @@ app.listen(port, () => console.log(`Server running on port ${port}`));
 
 // Import routes
 
+//Auth route
+const AuthRoute = require('./routes/auth.route');
+app.use('/auth', AuthRoute);
+
 //Page route
 const PageRoute = require('./routes/page.route');
 app.use('/page', PageRoute);
+
 
 
