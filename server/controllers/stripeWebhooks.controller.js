@@ -13,6 +13,7 @@ const CompanyModel = require('../models/company');
 const WorkspaceModel = require('../models/workspace');
 const logger = require('../config/logger');
 const UserModel = require('../models/user');
+const mongoose = require('mongoose');
 
 exports.webhook = async (request, response) => {
   let event = request.body;
@@ -36,14 +37,18 @@ exports.webhook = async (request, response) => {
   switch (event.type) {
     case 'checkout.session.completed':
       const sessionData = event.data.object;
-      console.log("Session: ", sessionData)
+      console.log("Session: ")
       const { planId, userId } = sessionData.metadata;
-      await addUserSubscription(userId,planId);
+      await addUserSubscription(userId, planId);
+      //await addUserSubscription("6698e657a4269e370f88ffea","66a24330acc17b1ecfad1115");
       break;
     case 'payment_intent.succeeded':
       const paymentIntent = event.data.object;
+      console.log("Payment Intent: ")
       console.log(`PaymentIntent for ${paymentIntent.amount} was successful!`);
       await updatePaymentStatus(paymentIntent.metadata.userId, planId, 'paid');
+      //await updatePaymentStatus("6698e657a4269e370f88ffea", "66a24330acc17b1ecfad1115", 'paid');
+
       break;
     default:
       // Unexpected event type
@@ -57,13 +62,13 @@ exports.webhook = async (request, response) => {
 async function updatePaymentStatus(userId, planId, status) {
   // Update the database to reflect the new payment status
   const paymentInformation = await PaymentInfoModel.findOne({ user: userId, plan: planId });
-
+  console.log("pay: ", paymentInformation)
   if(paymentInformation){
     const paymentData = {
-      status: status,
+      status: 'paid',
       updatedAt: Date.now()
     }
-    await PaymentInfoModel.findByIdAndUpdate(id, { $set: paymentData }, { new: true});
+    await PaymentInfoModel.findByIdAndUpdate(paymentInformation._id, { $set: paymentData }, { new: true});
   }
   else{
     logger.debug('Unable to update payment information');
@@ -84,13 +89,13 @@ async function addUserSubscription (userId, planId){
         body.validSubscription = true;
         if(plan.period === 'yearly'){
             const subscriptionYears = 1;
-            const subscriptionEndDate = new Date(startedAt);
+            const subscriptionEndDate = new Date(body.startedAt);
             subscriptionEndDate.setFullYear(subscriptionEndDate.getFullYear() + subscriptionYears);
             body.endedAt = subscriptionEndDate;
         }
         else{
-            const endDate = new Date(startedAt);
-            endDate.setDate(currentDate.getDate() + 30);
+            const endDate = new Date(body.startedAt);
+            endDate.setDate(body.startedAt.getDate() + 30);
             body.endedAt = endDate;
         }
         const paymentInformation = await PaymentInfoModel.findOne({user: userId });
@@ -101,8 +106,10 @@ async function addUserSubscription (userId, planId){
             plan: planId,
             updatedAt: Date.now()
           }
+      
           await SubscriptionModel.findByIdAndUpdate(id, { $set: body }, { new: true});
           await PaymentInfoModel.findByIdAndUpdate(id, { $set: paymentData }, { new: true});
+        
         }
         else{
           logger.debug('Unable to update subscription and payment information');
@@ -110,21 +117,19 @@ async function addUserSubscription (userId, planId){
        
     }
     else{
-      const paymentInformation = await PaymentInfoModel.create({user: userId, plan: planId});
       let body = {plan: planId, user: userId}
 
         body.status = 'active';
         body.startedAt = new Date();
 
-        const endDate = new Date(startedAt);
-        endDate.setDate(currentDate.getDate() + 14);
+        const endDate = new Date(body.startedAt);
+        endDate.setDate(body.startedAt.getDate() + 14);
         body.endedAt = endDate;
 
         body.isTrial = true;
         body.validSubscription = true;
         body.subscriptionTrialPeriod = '14 days';
 
-        const subscription = await SubscriptionModel.create(body);
         const user = await UserModel.findById(userId);
         const workspaceData = {
           name: user.name + ' workspace',
@@ -134,8 +139,12 @@ async function addUserSubscription (userId, planId){
           name: user.name + ' company',
           users: [ userId ]
         }
+
+        const paymentInformation = await PaymentInfoModel.create({user: userId, plan: planId});
+        const subscription = await SubscriptionModel.create(body);
+        const workspace = await WorkspaceModel.create(workspaceData);
+        companyData.workspaces = workspace?._id;
         await CompanyModel.create(companyData);
-        await WorkspaceModel.create(workspaceData);
     }
 
   } catch (error) {

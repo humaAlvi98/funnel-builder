@@ -6,6 +6,7 @@ const  global  = require("../../global.js");
 const validator = require('validator');
 const mongoSanitize = require('mongo-sanitize');
 const UserSession = require("../models/userSession.js");
+const Subscription = require("../models/subscription.js");
 
 exports.signup = async (req, res) => {
     try {
@@ -77,11 +78,17 @@ exports.login = async (req, res) => {
 
           // Set the user in the session
           req.user = user;
-
+          //check user subscription
+          const subscription = await Subscription.findOne({ user: user._id});
+          let userSubscription = false;
+          if(subscription && subscription.status  === 'active'){
+            userSubscription = true;
+          }
+         
           //convert user object to a plain js object
           let updatedUser = { ...user.toObject()};
           delete updatedUser.password;
-          res.status(200).json({ message: 'Login successful.', api_token: token, user: updatedUser, status:200});
+          res.status(200).json({ message: 'Login successful.', api_token: token, user: updatedUser, subscription: userSubscription, status:200});
 
     } catch (error) {
        logger.error(error)
