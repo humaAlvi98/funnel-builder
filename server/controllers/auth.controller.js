@@ -70,7 +70,7 @@ exports.login = async (req, res) => {
           if (!isValidPassword) return res.status(400).json({ message: 'Invalid credentials.', status:400 });
       
           // Generate access and refresh token 
-          const token = jwt.sign({ userId: user._id }, global.ACCESS_TOKEN_SECRET, {expiresIn: "3m"});
+          const token = jwt.sign({ userId: user._id }, global.ACCESS_TOKEN_SECRET, {expiresIn: "1d"});
           const refreshToken = jwt.sign({ userId: user._id }, global.REFRESH_TOKEN_SECRET, {expiresIn: "1d"});
          
           const session = new UserSession({token: token , user: user._id});
