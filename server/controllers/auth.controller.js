@@ -69,7 +69,7 @@ exports.login = async (req, res) => {
           if (!isValidPassword) return res.status(400).json({ message: 'Invalid credentials.', status:400 });
       
           // Generate access and refresh token 
-          const token = jwt.sign({ userId: user._id }, global.ACCESS_TOKEN_SECRET, {expiresIn: "1d"});
+          const token = jwt.sign({ userId: user._id }, global.ACCESS_TOKEN_SECRET, {expiresIn: "3m"});
           const refreshToken = jwt.sign({ userId: user._id }, global.REFRESH_TOKEN_SECRET, {expiresIn: "1d"});
          
           const session = new UserSession({token: token , user: user._id});
@@ -116,4 +116,36 @@ exports.logout = async (req, res) => {
         logger.error(error);
         res.status(500).json({ message: 'Token Failed.', status: 500 });
     }  
+};
+
+exports.verifyUserSession = async (req, res) => {
+    try {
+        const bearerHeader = req.headers['authorization'];
+        if (typeof bearerHeader !== 'undefined') {
+    
+            const bearer = bearerHeader.split(' ');
+            const bearerToken = bearer[1];
+            req.token = bearerToken;
+    
+            try {
+                const decoded = jwt.verify(bearerToken, global.ACCESS_TOKEN_SECRET);
+            
+                const session = await UserSession.findOne({ token: bearerToken });
+                if(session)
+                {
+                  const user = await User.findOne({ _id: session.user })
+                  res.status(200).send( { isValidSession: true, status: 200 });
+                }
+                else
+                  return res.status(401).send({ message: "Invalid Token. Please Login", isValidSession: false, status: 401 });
+            } catch (err) {
+                return res.status(401).send({message: "Invalid Token", isValidSession: false, status: 401 });
+            }
+        }else{
+            return res.status(403).send({message: "A token is required for authentication", isValidSession: false, status: 403});
+        }
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500});
+    }
 };

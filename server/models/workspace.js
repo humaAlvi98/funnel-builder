@@ -6,7 +6,6 @@ const WorkspaceSchema = new mongoose.Schema({
         required: true
     },
     attributes: { type: Object },
-    company: { type: mongoose.Schema.Types.ObjectId, ref: 'companies' }, 
     campaigns: [{ type: mongoose.Schema.Types.ObjectId, ref: 'campaigns' }],
     users: [{ type: mongoose.Schema.Types.ObjectId, ref: 'users' }]
 });

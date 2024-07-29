@@ -13,6 +13,7 @@ const PlanSchema = new mongoose.Schema({
     price: {
         type: Number
     },
+    currencyCode: { type: String },
     features: { type: Array }
 });
 
