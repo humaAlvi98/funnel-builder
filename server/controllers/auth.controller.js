@@ -73,6 +73,7 @@ exports.login = async (req, res) => {
           const token = jwt.sign({ userId: user._id }, global.ACCESS_TOKEN_SECRET, {expiresIn: "1d"});
           const refreshToken = jwt.sign({ userId: user._id }, global.REFRESH_TOKEN_SECRET, {expiresIn: "1d"});
          
+          await UserSession.deleteMany({ user: user._id })
           const session = new UserSession({token: token , user: user._id});
           await session.save();
 
