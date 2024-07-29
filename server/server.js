@@ -38,6 +38,10 @@ app.use('/auth', AuthRoute);
 const PlanRoute = require('./routes/plan.route');
 app.use('/plan', PlanRoute);
 
+//User redirection route
+const UserRedirectionRoute = require('./routes/userRedirection.route');
+app.use('/userRedirection', UserRedirectionRoute);
+
 app.use(verifyToken);
 
 //Subscription route
@@ -48,5 +52,15 @@ app.use('/subscription', SubscriptionRoute);
 const PageRoute = require('./routes/page.route');
 app.use('/page', PageRoute);
 
+//Campaign route
+const CampaignRoute = require('./routes/campaign.route');
+app.use('/campaign', CampaignRoute);
 
+//Template route
+const TemplateRoute = require('./routes/template.route');
+app.use('/template', TemplateRoute);
+
+process.on('uncaughtException', (err) => {
+  console.error('Uncaught Exception:', err);
+});
 
