@@ -430,7 +430,8 @@ async function createPages() {
                     ]
                 }
             },
-            order: 1
+            order: 1,
+            name: "Start"
         }
     ] 
     let Page= {};

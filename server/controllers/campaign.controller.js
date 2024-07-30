@@ -194,7 +194,7 @@ exports.addCampaignPage = async (req, res) => {
         // Set the order for the new page
         let order = highestOrder + 1;
 
-        const newPage = new PageModel({jsonData: pageData, order: order});
+        const newPage = new PageModel({jsonData: pageData?.jsonData, order: order, name: pageData?.name });
         await newPage.save();
     
         // Add the new page reference to the campaign
