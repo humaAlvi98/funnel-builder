@@ -132,11 +132,11 @@ async function addUserSubscription (userId, planId){
 
         const user = await UserModel.findById(userId);
         const workspaceData = {
-          name: user.name + ' workspace',
+          name: user.name + "'s" +" workspace",
           users: [ userId ]
         }
         const companyData = {
-          name: user.name + ' company',
+          name: user.name + "'s" +" company",
           users: [ userId ]
         }
 

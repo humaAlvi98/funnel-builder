@@ -3,7 +3,7 @@ const jwt = require('jsonwebtoken');
 const logger = require('../config/logger.js');
 const  global  = require("../../global.js");
 const UserSession = require("../models/userSession.js");
-
+const Company = require("../models/company.js");
 
 exports.generateTempSessionId = async (req, res) => {
     try {
@@ -39,8 +39,18 @@ exports.verifyRedirectedSession = async (req, res) => {
                 return res.status(404).send({ message: 'User session not found', status: 404 });
             }
             const user = await User.findById(decoded.userId);
-            let updatedUser = { ...user.toObject()};
-            delete updatedUser.password;
+            let updatedUser = {};
+            const company = await Company.findOne({ users: user._id });
+
+            if (company) {
+                updatedUser = {
+                    ...user.toObject(),
+                    company: company.toObject() 
+                };
+
+            }
+            
+            delete updatedUser?.user?.password;
             res.status(200).send( {  user: updatedUser, templateId: decoded.templateId, authToken: session.token, status: 200 });
         } catch (err) {
             return res.status(401).send({message: "Invalid Token", status: 401 });
