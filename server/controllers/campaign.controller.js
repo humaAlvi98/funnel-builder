@@ -68,3 +68,143 @@ exports.createCampaign = async (req, res) => {
     }
 };
 
+exports.getById = async (req, res) => {
+    try {
+        const campaign = await CampaignModel.findById(req.params.id)
+        .populate([
+         {
+            path: 'pages'
+         },
+         {
+            path: 'company'
+         }
+        ]);
+        if(!campaign){
+            return res.status(404).json({ message: 'Campaign not found.', status: 404});
+        }
+        res.status(200).json({data: campaign, status:200});
+    }
+    catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500});
+    } 
+};
+
+exports.update = async (req, res) => {
+    try {
+        if(req.body === null || Object.keys(req.body).length === 0 ) {
+            return res.status(400).send({ message: "Body can not be empty.", status: 400 });
+        }
+        const id = req.params.id;
+        let bodyData = req.body;
+        const data = await CampaignModel.findByIdAndUpdate(id, {$set: bodyData}, { new: true })
+        if (!data) {
+            res.status(404).send({
+                message: 'Campaign not found.', status: 404
+            });
+        }else{
+            res.send({ message: "Campaign updated successfully.", status: 200})
+        }
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500}); 
+    }
+};
+
+exports.deleteCampaign = async (req,res) => {
+    try {
+        const id = req.params.id;
+       
+        const data = await CampaignModel.findById(id);
+        if (!data) {
+            res.status(404).send({
+                message: 'Campaign not found.', status: 404
+            });
+        }else{
+            await CampaignModel.deleteOne({_id: id});
+            res.send({ message: "Campaign deleted successfully.", status: 200})
+        }
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500}); 
+    }
+};
+
+exports.publishCampaign = async (req, res) => {
+    try {
+        if(req.body === null || Object.keys(req.body).length === 0 ) {
+            return res.status(400).send({ message: "Body can not be empty.", status: 400 });
+        }
+        const id = req.params.id;
+        let bodyData = {
+            url: req.body.url
+        };
+        const data = await CampaignModel.findByIdAndUpdate(id, {$set: bodyData}, { new: true })
+        if (!data) {
+            res.status(404).send({
+                message: 'Campaign not found.', status: 404
+            });
+        }else{
+            res.send({ message: "Campaign published successfully.", status: 200})
+        }
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500}); 
+    }
+};
+
+exports.deleteCampaignPage = async (req, res) => {
+    try {
+        const id = req.params.id;
+       
+        const data = await PageModel.findById(id);
+        if (!data) {
+            res.status(404).send({
+                message: 'Page not found.', status: 404
+            });
+        }else{
+            await PageModel.deleteOne({_id: id});
+            await CampaignModel.updateOne({pages: id }, { $pull: { pages: id } });
+            res.send({ message: "Campaign page deleted successfully.", status: 200})
+        }
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500}); 
+    }
+};
+
+exports.addCampaignPage = async (req, res) => {
+    try {
+
+        if(req.body === null || Object.keys(req.body).length === 0 ) {
+            return res.status(400).send({ message: "Body can not be empty.", status: 400 });
+        }
+      
+        const campaignId = req.params.id;
+        let pageData = req.body;
+
+        const campaign = await CampaignModel.findById(campaignId).populate('pages');
+    
+        if (!campaign) {
+          return res.status(402).send({ message: 'Campaign not found', status: 404 });
+        }
+        const pages = campaign.pages;
+        const highestOrder = pages.length > 0 ? Math.max(...pages.map(page => page.order)) : 0;
+
+        // Set the order for the new page
+        let order = highestOrder + 1;
+
+        const newPage = new PageModel({jsonData: pageData, order: order});
+        await newPage.save();
+    
+        // Add the new page reference to the campaign
+        await CampaignModel.updateOne(
+          { _id: campaignId },
+          { $push: { pages: newPage._id } }
+        );
+        res.send({ message: "Campaign page added successfully.", page: newPage, status: 200})
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500}); 
+    }
+};

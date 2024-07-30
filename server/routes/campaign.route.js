@@ -4,5 +4,11 @@ const router = express.Router();
 
 router.get('/getAll', CampaignController.getAll);
 router.post('/create', CampaignController.createCampaign);
+router.get('/getById/:id', CampaignController.getById);
+router.delete('/delete/:id', CampaignController.deleteCampaign);
+router.patch('/update/:id', CampaignController.update);
+router.delete('/deletePage/:id', CampaignController.deleteCampaignPage);
+router.post ('/addPage/:id', CampaignController.addCampaignPage);
+router.patch('/publish/:id', CampaignController.publishCampaign);
 
 module.exports = router;
