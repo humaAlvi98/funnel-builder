@@ -44,3 +44,24 @@ exports.findOne = async (req, res) => {
         res.status(500).json({ message: 'Internal server error', status: 500 });
     }
 };
+
+exports.updatePage = async (req, res) => {
+    try {
+        if(req.body === null || Object.keys(req.body).length === 0 ) {
+            return res.status(400).send({ message: "Body can not be empty.", status: 400 });
+        }
+        const id = req.params.id;
+        let bodyData = req.body;
+        const data = await PagesModel.findByIdAndUpdate(id, {$set: bodyData}, { new: true })
+        if (!data) {
+            res.status(404).send({
+                message: 'Page not found.', status: 404
+            });
+        }else{
+            res.send({ message: "Page updated successfully.", status: 200})
+        }
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500}); 
+    }
+};
