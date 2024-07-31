@@ -10,5 +10,6 @@ router.patch('/update/:id', CampaignController.update);
 router.delete('/deletePage/:id', CampaignController.deleteCampaignPage);
 router.post ('/addPage/:id', CampaignController.addCampaignPage);
 router.patch('/publish/:id', CampaignController.publishCampaign);
+router.get('/getByCompanyId/:id', CampaignController.getCampaignsByCompany);
 
 module.exports = router;

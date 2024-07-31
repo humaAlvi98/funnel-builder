@@ -208,3 +208,26 @@ exports.addCampaignPage = async (req, res) => {
         res.status(500).json({message: 'Internal server error', status: 500}); 
     }
 };
+
+exports.getCampaignsByCompany = async (req, res) => {
+    try {
+        let id = req.params.id;
+        const campaign = await CampaignModel.findOne({ company: id})
+        .populate([
+         {
+            path: 'pages'
+         },
+         {
+            path: 'company'
+         }
+        ]);
+        if(!campaign){
+            return res.status(404).json({ message: 'Campaign not found.', status: 404});
+        }
+        res.status(200).json({data: campaign, status:200});
+    }
+    catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500});
+    } 
+};
