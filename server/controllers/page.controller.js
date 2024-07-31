@@ -32,7 +32,7 @@ exports.findOne = async (req, res) => {
         if(mongoose.Types.ObjectId.isValid(id)) {
             const data = await PagesModel.findOne({ _id: id } );
             if(data==null)
-                res.status(400).send({ message: "Page not found." , status: 400});
+                res.status(404).send({ message: "Page not found." , status: 404});
             else
                 res.status(200).json({ data, status: 200 });
         }
