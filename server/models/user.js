@@ -10,6 +10,9 @@ const UserSchema = new mongoose.Schema({
         default: 'user'
     },
     attributes: { type: Object },
+    customerId: { type: String },
+    priceId: {type: String },
+    hasAccess: { type: Boolean, default: false },
     isDeleted: { type: Boolean, default: false },
 });
 UserSchema.index(

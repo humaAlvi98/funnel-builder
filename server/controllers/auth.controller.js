@@ -6,7 +6,7 @@ const  global  = require("../../global.js");
 const validator = require('validator');
 const mongoSanitize = require('mongo-sanitize');
 const UserSession = require("../models/userSession.js");
-const Subscription = require("../models/subscription.js");
+const stripe = require('stripe')(global.STRIPE_API_KEY);
 
 exports.signup = async (req, res) => {
     try {
@@ -17,6 +17,7 @@ exports.signup = async (req, res) => {
         {   
             const userPassword = req.body.password;
             const userEmail = req.body.email;
+            const name = req.body.name;
 
             const isValidEmail = validator.isEmail(userEmail); //email validator 
             if(isValidEmail==false){
@@ -27,6 +28,13 @@ exports.signup = async (req, res) => {
             const salt = await bcrypt.genSalt(10);
             updatedBody.password = await bcrypt.hash(userPassword, salt);
 
+            //Creating customer on stripe as well
+            const customer = await stripe.customers.create({
+                name: name,
+                email: userEmail,
+            });
+            
+            updatedBody.customerId = customer?.id;
             const newUser = await User.create(updatedBody);
             res.send({
                 message: "User created successfully.",
@@ -80,11 +88,7 @@ exports.login = async (req, res) => {
           // Set the user in the session
           req.user = user;
           //check user subscription
-          const subscription = await Subscription.findOne({ user: user._id});
-          let userSubscription = false;
-          if(subscription && subscription.status  === 'active'){
-            userSubscription = true;
-          }
+          let userSubscription = user.hasAccess ? user.hasAccess : false;
          
           //convert user object to a plain js object
           let updatedUser = { ...user.toObject()};
