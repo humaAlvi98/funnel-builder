@@ -44,10 +44,6 @@ app.use('/userRedirection', UserRedirectionRoute);
 
 app.use(verifyToken);
 
-//Subscription route
-const SubscriptionRoute = require('./routes/subscription.route');
-app.use('/subscription', SubscriptionRoute);
-
 //Page route
 const PageRoute = require('./routes/page.route');
 app.use('/page', PageRoute);
