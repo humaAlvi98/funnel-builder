@@ -60,6 +60,10 @@ app.use('/template', TemplateRoute);
 const OnBoardingResponseRoute = require('./routes/onBoardingResponses.route');
 app.use('/onboardingResponse', OnBoardingResponseRoute);
 
+//User route
+const UserRoute = require('./routes/user.route');
+app.use('/user', UserRoute);
+
 process.on('uncaughtException', (err) => {
   console.error('Uncaught Exception:', err);
 });

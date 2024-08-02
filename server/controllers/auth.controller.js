@@ -36,9 +36,26 @@ exports.signup = async (req, res) => {
             
             updatedBody.customerId = customer?.id;
             const newUser = await User.create(updatedBody);
+            const token = jwt.sign({ userId: newUser._id }, global.ACCESS_TOKEN_SECRET, {expiresIn: "1d"});
+            const refreshToken = jwt.sign({ userId: newUser._id }, global.REFRESH_TOKEN_SECRET, {expiresIn: "1d"});
+           
+            const session = new UserSession({token: token , user: newUser._id});
+            await session.save();
+  
+            // Set the user in the session
+            req.user = newUser;
+            //check user subscription
+            let userSubscription = false;
+            
+            //convert user object to a plain js object
+            let updatedUser = { ...newUser.toObject()};
+            delete updatedUser.password;
+
             res.send({
                 message: "User created successfully.",
                 data: newUser, 
+                api_token: token,
+                subscription: userSubscription,
                 status: 200
             });
         }
