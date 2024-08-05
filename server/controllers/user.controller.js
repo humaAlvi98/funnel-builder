@@ -9,7 +9,7 @@ exports.retrieveCustomerId = async (req, res) => {
         if (!user) {
             return res.status(404).send({ message: 'User not found.', status: 404 });
         }
-        res.status(200).send({ customerId: user.customerId , status: 200});
+        res.status(200).send({ customerId: user.customerId, userEmail: user.email, status: 200});
     } catch (error) {
         logger.error(error);
         res.status(500).json({ message: 'Internal server error', status: 500 });
