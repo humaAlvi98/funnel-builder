@@ -32,7 +32,44 @@ exports.getById = async (req, res) => {
         }
         res.status(200).json({data: template, status:200}); 
     } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error.', status: 500});
     };
         
 }
 
+exports.getTemplateByUserInterest = async (req, res) => {
+    try {
+        const userInterest = req.query.interest;
+        //if applicable then use regex
+        // const regex = new RegExp(userInterest, 'i');
+        // const template = await TemplateModel.findOne({category: regex })
+        const template = await TemplateModel.findOne({ category: { $eq: userInterest } })
+        .populate([
+            {
+               path: 'pages'
+            }
+          ])
+        .lean();
+        if(!template){
+            return res.status(404).send({ message: 'Template not found', status: 404 });
+        }
+        res.status(200).json({data: template, status:200}); 
+    } catch (error) {
+    };
+}
+
+exports.getTemplateCategories = async (req, res) => {
+    try {
+        const id = req.params.id;
+        const templates = await TemplateModel.find({});
+        if(templates.length !==0){
+            const categories = templates.map(template => template.category);
+            return res.status(200).json({categories: categories, status:200});
+        }
+        res.status(200).json({categories: [], status:200}); 
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error.', status: 500});
+    }; 
+}

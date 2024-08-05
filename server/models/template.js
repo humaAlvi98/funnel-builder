@@ -5,6 +5,7 @@ const TemplateSchema = new mongoose.Schema({
         type: String,
         required: true
     },
+    category: { type: String },
     pages: [{ type: mongoose.Schema.Types.ObjectId, ref: 'pages' }],
 });
 
