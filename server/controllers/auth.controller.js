@@ -8,6 +8,7 @@ const mongoSanitize = require('mongo-sanitize');
 const UserSession = require("../models/userSession.js");
 const stripe = require('stripe')(global.STRIPE_API_KEY);
 const Company  = require('../models/company.js');
+const WorkspaceModel = require('../models/workspace.js');
 
 exports.signup = async (req, res) => {
     try {
@@ -47,7 +48,7 @@ exports.signup = async (req, res) => {
             req.user = newUser;
             //check user subscription
             let userSubscription = false;
-            
+            const data = await addUserOtherData(newUser)
             //convert user object to a plain js object
             let updatedUser = { ...newUser.toObject()};
             delete updatedUser.password;
@@ -56,6 +57,7 @@ exports.signup = async (req, res) => {
                 message: "User created successfully.",
                 data: newUser, 
                 api_token: token,
+                company: data,
                 subscription: userSubscription,
                 status: 200
             });
@@ -179,3 +181,24 @@ exports.verifyUserSession = async (req, res) => {
         res.status(500).json({message: 'Internal server error', status: 500});
     }
 };
+
+async function addUserOtherData(user){
+    try {
+      const workspaceData = {
+        name: user.name + "'s" +" workspace",
+        attributes: { "type": "default" },
+        users: [ user._id ]
+      }
+      const companyData = {
+        name: user.name + "'s" +" company",
+        users: [ user._id ]
+      }
+  
+      const workspace = await WorkspaceModel.create(workspaceData);
+      companyData.workspaces = workspace?._id;
+      const data = await Company.create(companyData);
+      return data;
+    } catch (error) {
+      logger.debug(error);
+    }
+}

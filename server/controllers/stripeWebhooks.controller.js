@@ -49,7 +49,6 @@ exports.webhook = async (request, response) => {
           },
         }
       );
-      await addUserOtherData(customerId);
       break;
     case 'customer.subscription.deleted':
       const subscription = event.data.object;
