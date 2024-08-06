@@ -3,6 +3,8 @@ const stripe = require('stripe')(global.STRIPE_API_KEY);
 const endpointSecret = global.STRIPE_WEBHOOK_SECRET;
 const logger = require('../config/logger');
 const UserModel = require('../models/user');
+const CompanyModel = require('../models/company');
+const WorkspaceModel = require('../models/workspace');
 
 exports.webhook = async (request, response) => {
   let event = request.body;
@@ -24,7 +26,7 @@ exports.webhook = async (request, response) => {
     case 'customer.created': 
       const customerData = event.data.object;
       await UserModel.updateOne(
-        { name: "hassan" },
+        { name: "huma" },
         {
           $set: {
             customerId: customerData.id,
@@ -47,6 +49,7 @@ exports.webhook = async (request, response) => {
           },
         }
       );
+      await addUserOtherData(customerId);
       break;
     case 'customer.subscription.deleted':
       const subscription = event.data.object;
@@ -100,3 +103,22 @@ exports.webhook = async (request, response) => {
   response.send();
 };
 
+async function addUserOtherData(customerId){
+  try {
+    const user = await UserModel.findOne({customerId: customerId});
+    const workspaceData = {
+      name: user.name + "'s" +" workspace",
+      users: [ user._id ]
+    }
+    const companyData = {
+      name: user.name + "'s" +" company",
+      users: [ user._id ]
+    }
+
+    const workspace = await WorkspaceModel.create(workspaceData);
+    companyData.workspaces = workspace?._id;
+    await CompanyModel.create(companyData);
+  } catch (error) {
+    logger.debug(error);
+  }
+}
