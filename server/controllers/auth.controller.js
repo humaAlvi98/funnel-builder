@@ -7,6 +7,7 @@ const validator = require('validator');
 const mongoSanitize = require('mongo-sanitize');
 const UserSession = require("../models/userSession.js");
 const stripe = require('stripe')(global.STRIPE_API_KEY);
+const Company  = require('../models/company.js');
 
 exports.signup = async (req, res) => {
     try {
@@ -106,11 +107,11 @@ exports.login = async (req, res) => {
           req.user = user;
           //check user subscription
           let userSubscription = user.hasAccess ? user.hasAccess : false;
-         
+          const company = await Company.findOne({ users: { $in: [user._id] } })
           //convert user object to a plain js object
           let updatedUser = { ...user.toObject()};
           delete updatedUser.password;
-          res.status(200).json({ message: 'Login successful.', api_token: token, user: updatedUser, subscription: userSubscription, status:200});
+          res.status(200).json({ message: 'Login successful.', api_token: token, user: updatedUser, subscription: userSubscription, company: company, status:200});
 
     } catch (error) {
        logger.error(error)

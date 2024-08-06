@@ -108,6 +108,7 @@ async function addUserOtherData(customerId){
     const user = await UserModel.findOne({customerId: customerId});
     const workspaceData = {
       name: user.name + "'s" +" workspace",
+      attributes: { "type": "default" },
       users: [ user._id ]
     }
     const companyData = {
