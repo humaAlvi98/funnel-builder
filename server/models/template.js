@@ -6,6 +6,10 @@ const TemplateSchema = new mongoose.Schema({
         required: true
     },
     category: { type: String },
+    description: { type: String },
+    templateImage: { type: String },
+    pageImages: { type: Array },
+    bgColor: { type: String },
     pages: [{ type: mongoose.Schema.Types.ObjectId, ref: 'pages' }],
 });
 

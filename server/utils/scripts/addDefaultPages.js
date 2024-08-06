@@ -2,9 +2,11 @@ const mongoose = require('mongoose');
 require('../../config/db').connect(); 
 const PageModel = require('../../models/page');
 const TemplateModel = require('../../models/template');
+const path = require('path');
+
 async function createPages() {
   try {
-
+    await TemplateModel.deleteMany({});
     const bodyData =[
         {
             jsonData:{
@@ -438,8 +440,18 @@ async function createPages() {
     for(let i = 0; i < bodyData.length; i++){
         Page = await PageModel.create(bodyData[i]);
     }
+    const templateDir = path.join( 'public', 'uploads', 'templates');
+    const imagePath = path.join(templateDir, 'blank.png').replace(/\\/g, '/');
     const temaplteBody = {
-        name: 'blank',
+        name: 'Blank',
+        description: 'Let your creativity run wild with this blank funnel',
+        category: 'none',
+        templateImage: imagePath,
+        pageImages: [
+            path.join(templateDir, 'pages', 'Blank_page_1.jpeg').replace(/\\/g, '/'),
+            path.join(templateDir, 'pages', 'Blank_page_2.png').replace(/\\/g, '/')
+        ],
+        bgColor: '#bebebe',
         pages: [Page._id]
     }
     await TemplateModel.create(temaplteBody);

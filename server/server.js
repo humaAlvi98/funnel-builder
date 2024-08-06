@@ -4,6 +4,7 @@ const cors = require('cors');
 const bodyParser = require("body-parser");
 const app = express();
 const verifyToken = require('./middlewares/auth');
+const path = require('path');
 
 const corsOptions = {
   origin: 'http://localhost:3000' // Replace with your specific origin
@@ -15,6 +16,11 @@ const corsOptions = {
 //middleware
 app.use(cors(corsOptions));
 
+app.use(express.json({ limit: '500mb' }));
+
+app.use(bodyParser.urlencoded({ extended: true }));
+
+app.use('/public', express.static(path.join(__dirname, '..', 'public')));
 
 // Start server
 const port = process.env.PORT || 5000;
@@ -25,10 +31,6 @@ app.listen(port, () => console.log(`Server running on port ${port}`));
 //Stripe webhook
 const StripeRoute = require("./routes/stripeWebhooks.route");
 app.use("/stripe", bodyParser.raw({ type: '*/*' }), StripeRoute);
-
-app.use(express.json({ limit: '500mb' }));
-
-app.use(bodyParser.urlencoded({ extended: true }));
 
 //Auth route
 const AuthRoute = require('./routes/auth.route');
