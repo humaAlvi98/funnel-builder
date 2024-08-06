@@ -52,8 +52,9 @@ exports.createCampaign = async (req, res) => {
             const newPage = new PageModel(pageData);
             return newPage.save();
          }));
-      
+        const campaignAttributes = defaultCampaignAttributes();
         updatedBody.name = 'untitled';
+        updatedBody.attributes = campaignAttributes;
         const newCampaign = new CampaignModel({
             ...updatedBody,
             pages: newPages.map(page => page._id),
@@ -231,3 +232,46 @@ exports.getCampaignsByCompany = async (req, res) => {
         res.status(500).json({message: 'Internal server error', status: 500});
     } 
 };
+
+function defaultCampaignAttributes (){
+    return {
+        isFav: false,
+        analytics: { 
+            conversion: 0, 
+            contacts: 0,
+            status: [
+                {
+                    "count": 0,
+                    "name": "New",
+                    "color": "green"
+                },
+                {
+                    "count": 0,
+                    "name": "Reviewed",
+                    "color": "blue"
+                },
+                {
+                    "count": 0,
+                    "name": "Interviewed",
+                    "color": "purple"
+                },
+                {
+                    "count": 0,
+                    "name": "Offer Sent",
+                    "color": "orange"
+                },
+                {
+                    "count": 0,
+                    "name": "Rejected",
+                    "color": "red"
+                },
+    
+                {
+                    "count": 0,
+                    "name": "Accepted",
+                    "color": "gray"
+                }
+            ]
+        }
+    }
+}

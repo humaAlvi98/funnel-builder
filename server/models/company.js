@@ -7,7 +7,7 @@ const CompanySchema = new mongoose.Schema({
     },
     attributes: { type: Object },
     limitations: { type: Object },
-    usage: { type: Object },
+    usage: { type: Object , default: { campaigns: 0 }},
     workspaces: [{ type: mongoose.Schema.Types.ObjectId, ref: 'workspaces' }],
     users: [{ type: mongoose.Schema.Types.ObjectId, ref: 'users' }],
 });
