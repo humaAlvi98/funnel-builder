@@ -1,6 +1,9 @@
 const mongoose = require('mongoose');
 
 const onBoardingResponsesSchema = new mongoose.Schema({
+    joiningReason: { // user joining reason (is he starting out or moving from another tool)
+        type: String
+    },
     contactOrigin: { // from where the user heard about the service
         type: String
     },
@@ -19,6 +22,9 @@ const onBoardingResponsesSchema = new mongoose.Schema({
     },
     optedWeeklyTraining: {
         type: Boolean
+    },
+    goal: {
+        type: String
     },
     createdAt: {
         type: Date,
