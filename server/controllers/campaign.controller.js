@@ -1,6 +1,8 @@
 const CampaignModel = require('../models/campaign');
 const TemplateModel = require('../models/template');
 const PageModel = require('../models/page');
+const WorkspaceModel = require('../models/workspace');
+const CompanyModel = require('../models/company');
 const logger = require('../config/logger');
 
 exports.getAll = async (req, res) => {
@@ -62,6 +64,18 @@ exports.createCampaign = async (req, res) => {
             pages: newPages.map(page => page._id),
         });
         await newCampaign.save();
+        const company = await CompanyModel.findById(req.body.companyId);
+        if(company){
+            //adding campaign in default workspace
+            let userId = company.users[0];
+            let workspace = await WorkspaceModel.findOne({'attributes.type': 'default', 'users': userId });
+           
+            if(workspace){
+                workspace.campaigns.push(newCampaign._id);
+                await workspace.save();
+            }
+        }  
+
         let campaignData = await CampaignModel.findById(newCampaign._id).populate([{ path: 'pages'}]).lean();
         res.status(200).json({ message: "Campaign created successfully. ", data: campaignData, status: 201});
 
@@ -125,6 +139,7 @@ exports.deleteCampaign = async (req,res) => {
             });
         }else{
             await CampaignModel.deleteOne({_id: id});
+                    const workspace = await WorkspaceModel.findOneAndUpdate({ 'campaigns': id }, { $pull: { campaigns: id } }, { new: true });
             res.send({ message: "Campaign deleted successfully.", status: 200})
         }
     } catch (error) {
