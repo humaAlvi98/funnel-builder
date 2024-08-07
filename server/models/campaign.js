@@ -14,7 +14,11 @@ const CampaignSchema = new mongoose.Schema({
         type: Object
     },
     url: { type: String },
-    attributes: { type: Object }, 
+    attributes: { type: Object },
+    coverImage: { type: String },
+    description: { type: String },
+    // createdAt: { type: Timestamp },
+    // updatedAt: { type: Timestamp },
     /*
     isFav: false,
     analytics: { 
@@ -58,6 +62,8 @@ const CampaignSchema = new mongoose.Schema({
     pages: [{ type: mongoose.Schema.Types.ObjectId, ref: 'pages' }],
     company: { type: mongoose.Schema.Types.ObjectId, ref: 'companies' },
     templates: { type: mongoose.Schema.Types.ObjectId, ref: 'templates'}
+},{
+    timestamps: true
 });
 
 module.exports = mongoose.model('campaigns', CampaignSchema);

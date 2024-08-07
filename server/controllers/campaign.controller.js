@@ -54,6 +54,8 @@ exports.createCampaign = async (req, res) => {
          }));
         const campaignAttributes = defaultCampaignAttributes();
         updatedBody.name = 'untitled';
+        updatedBody.coverImage = templateData?.templateImage;
+        updatedBody.description = templateData?.description;
         updatedBody.attributes = campaignAttributes;
         const newCampaign = new CampaignModel({
             ...updatedBody,
@@ -213,7 +215,7 @@ exports.addCampaignPage = async (req, res) => {
 exports.getCampaignsByCompany = async (req, res) => {
     try {
         let id = req.params.id;
-        const campaign = await CampaignModel.findOne({ company: id})
+        const campaign = await CampaignModel.find({ company: id})
         .populate([
          {
             path: 'pages'
