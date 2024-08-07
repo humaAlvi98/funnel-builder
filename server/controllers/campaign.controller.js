@@ -4,6 +4,7 @@ const PageModel = require('../models/page');
 const WorkspaceModel = require('../models/workspace');
 const CompanyModel = require('../models/company');
 const logger = require('../config/logger');
+const { updateCompanyUsage, decrementCompanyUsage } = require('../utils/helpers/updateCompany');
 
 exports.getAll = async (req, res) => {
     try {
@@ -63,7 +64,15 @@ exports.createCampaign = async (req, res) => {
             ...updatedBody,
             pages: newPages.map(page => page._id),
         });
-        await newCampaign.save();
+       
+        // try {
+        //     let company = await updateCompanyUsage(req.body.companyId)   
+        //     if(company){
+                await newCampaign.save();
+        //     }
+        // } catch (error) {
+        //     throw new Error(error.message);
+        // }
         const company = await CompanyModel.findById(req.body.companyId);
         if(company){
             //adding campaign in default workspace
@@ -77,6 +86,8 @@ exports.createCampaign = async (req, res) => {
         }  
 
         let campaignData = await CampaignModel.findById(newCampaign._id).populate([{ path: 'pages'}]).lean();
+     
+            
         res.status(200).json({ message: "Campaign created successfully. ", data: campaignData, status: 201});
 
     } catch (error) {
@@ -138,8 +149,15 @@ exports.deleteCampaign = async (req,res) => {
                 message: 'Campaign not found.', status: 404
             });
         }else{
-            await CampaignModel.deleteOne({_id: id});
+            // try {
+            //     let company = await decrementCompanyUsage(data?.company)
+            //     if(company){
+                    await CampaignModel.deleteOne({_id: id});
                     const workspace = await WorkspaceModel.findOneAndUpdate({ 'campaigns': id }, { $pull: { campaigns: id } }, { new: true });
+            //     }
+            // } catch (error) {
+            //     throw new Error(error.message);
+            // }
             res.send({ message: "Campaign deleted successfully.", status: 200})
         }
     } catch (error) {
