@@ -173,7 +173,8 @@ exports.publishCampaign = async (req, res) => {
         }
         const id = req.params.id;
         let bodyData = {
-            url: req.body.url
+            url: req.body.url,
+            status: 'published'
         };
         const data = await CampaignModel.findByIdAndUpdate(id, {$set: bodyData}, { new: true })
         if (!data) {
@@ -258,6 +259,29 @@ exports.getCampaignsByCompany = async (req, res) => {
          }
         ]);
         if(!campaign){
+            return res.status(404).json({ message: 'Campaign not found.', status: 404});
+        }
+        res.status(200).json({data: campaign, status:200});
+    }
+    catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500});
+    } 
+};
+
+exports.getPublishedCampaign = async (req, res) => {
+    try {
+        let id = req.params.id;
+        const campaign = await CampaignModel.findById(id)
+        .populate([
+         {
+            path: 'pages'
+         },
+         {
+            path: 'company'
+         }
+        ]);
+        if(!campaign || campaign?.status === 'draft'){
             return res.status(404).json({ message: 'Campaign not found.', status: 404});
         }
         res.status(200).json({data: campaign, status:200});

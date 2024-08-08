@@ -44,6 +44,10 @@ app.use('/plan', PlanRoute);
 const UserRedirectionRoute = require('./routes/userRedirection.route');
 app.use('/userRedirection', UserRedirectionRoute);
 
+//Published campaign route
+const PublishedCampaignRoute = require('./routes/publishedCampaign.route');
+app.use('/publishedCampaign', PublishedCampaignRoute);
+
 app.use(verifyToken);
 
 //Page route
