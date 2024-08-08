@@ -66,6 +66,10 @@ app.use('/onboardingResponse', OnBoardingResponseRoute);
 const UserRoute = require('./routes/user.route');
 app.use('/user', UserRoute);
 
+//Workspace route
+const WorkspaceRoute = require('./routes/workspace.route');
+app.use('/workspace', WorkspaceRoute);
+
 process.on('uncaughtException', (err) => {
   console.error('Uncaught Exception:', err);
 });
