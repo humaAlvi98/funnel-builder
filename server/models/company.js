@@ -10,6 +10,7 @@ const CompanySchema = new mongoose.Schema({
     usage: { type: Object , default: { campaigns: 0 }},
     workspaces: [{ type: mongoose.Schema.Types.ObjectId, ref: 'workspaces' }],
     users: [{ type: mongoose.Schema.Types.ObjectId, ref: 'users' }],
+    defaultWorkspace: { type: mongoose.Schema.Types.ObjectId, ref: 'workspaces' }
 });
 
 module.exports = mongoose.model('companies', CompanySchema);
