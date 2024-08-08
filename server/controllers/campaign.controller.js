@@ -88,7 +88,7 @@ exports.createCampaign = async (req, res) => {
         let campaignData = await CampaignModel.findById(newCampaign._id).populate([{ path: 'pages'}]).lean();
      
             
-        res.status(200).json({ message: "Campaign created successfully. ", data: campaignData, status: 201});
+        res.status(200).json({ message: "Campaign created successfully. ", data: campaignData, status: 200});
 
     } catch (error) {
         logger.error(error);
