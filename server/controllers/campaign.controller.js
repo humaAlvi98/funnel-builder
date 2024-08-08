@@ -32,7 +32,7 @@ exports.createCampaign = async (req, res) => {
     try {
         //template Id in request body. 
         //Duplicate template pages, add new campaign by giving template id, new pages
-        if(!req.body.templateId && !req.body.companyId){
+        if(!req.body.templateId || !req.body.companyId){
             return res.status(400).json({ message: 'Template or company id is missing.', status: 400});
         }
         let updatedBody = { templates: req.body.templateId, company: req.body.companyId};
