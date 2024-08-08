@@ -59,6 +59,8 @@ exports.getTemplateByUserInterest = async (req, res) => {
         }
         res.status(200).json({data: template, blankTemplate: blankTemplate, status:200}); 
     } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error.', status: 500});
     };
 }
 
