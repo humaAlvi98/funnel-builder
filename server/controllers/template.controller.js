@@ -44,6 +44,8 @@ exports.getTemplateByUserInterest = async (req, res) => {
         //if applicable then use regex
         // const regex = new RegExp(userInterest, 'i');
         // const template = await TemplateModel.findOne({category: regex })
+
+        //also include blank template
         const template = await TemplateModel.findOne({ category: { $eq: userInterest } })
         .populate([
             {
@@ -51,10 +53,11 @@ exports.getTemplateByUserInterest = async (req, res) => {
             }
           ])
         .lean();
+        const blankTemplate = await TemplateModel.findOne({ name: "Blank" , category: "none" });
         if(!template){
-            return res.status(404).send({ message: 'Template not found', status: 404 });
+            return res.status(404).send({ message: 'User requested templates not found.', blankTemplate: blankTemplate, status: 404 });
         }
-        res.status(200).json({data: template, status:200}); 
+        res.status(200).json({data: template, blankTemplate: blankTemplate, status:200}); 
     } catch (error) {
     };
 }
