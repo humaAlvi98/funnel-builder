@@ -292,6 +292,34 @@ exports.getPublishedCampaign = async (req, res) => {
     } 
 };
 
+exports.getAllCampaignPages = async (req, res) => {
+    try {
+        const campaign = await CampaignModel.findById(req.params.id)
+        .populate([
+         {
+            path: 'pages',
+            select: '_id name order' 
+         }
+        ]);
+        if(!campaign){
+            return res.status(404).json({ message: 'Campaign not found.', status: 404});
+        }
+
+        // Extract and send only the required fields from pages
+        const pagesData = campaign.pages.map(page => ({
+            _id: page._id,
+            name: page.name,
+            order: page.order
+        }));
+
+        res.status(200).json({pages: pagesData, status:200});
+    }
+    catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500});
+    } 
+};
+
 function defaultCampaignAttributes (){
     return {
         isFav: false,
