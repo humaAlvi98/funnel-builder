@@ -48,6 +48,10 @@ app.use('/userRedirection', UserRedirectionRoute);
 const PublishedCampaignRoute = require('./routes/publishedCampaign.route');
 app.use('/publishedCampaign', PublishedCampaignRoute);
 
+//Campaign contact route
+const ContactRoute = require('./routes/campaignContact.route');
+app.use('/campaignContact', ContactRoute);
+
 app.use(verifyToken);
 
 //Page route
