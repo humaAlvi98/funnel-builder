@@ -10,7 +10,8 @@ const globals = {
     APP_PASSWORD: 'bamjfmkkgyvtrjqu',
     RECIPIENT_EMAIL: 'ecomalgo@gmail.com',
     FIRST_FRONTEND_URL: 'http://localhost:3000',
-    BACKEND_URL: 'http://localhost:5000'
+    BACKEND_URL: 'http://localhost:5000',
+    JWT_SECRET : 'b392981cdb689a853374ba050da13605eb17e0e630dbd0194afd77d1e063bf1f0ccada96400e0fe5a4ca46bd1d1ea7c99c36d802075e72a8294620fea231f967',
 };
 
 module.exports = globals;

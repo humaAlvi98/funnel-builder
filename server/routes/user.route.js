@@ -5,5 +5,6 @@ const verifyToken = require("../middlewares/auth");
 
 router.get('/retrieveCustomerId/:id', verifyToken, userController.retrieveCustomerId);
 router.post('/resetPassword', userController.resetPasswordEmail);
+router.post('/updatePassword', userController.verifyTokenAndResetPassword);
 
 module.exports = router;

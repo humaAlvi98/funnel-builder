@@ -3,6 +3,19 @@ const logger = require('../config/logger');
 const { sendEmail } = require('../utils/helpers/sendEmail');
 const path = require('path');
 const globals = require('../../global');
+const jwt = require('jsonwebtoken');
+const bcrypt = require('bcrypt');
+
+function generateResetToken(email) {
+    const payload = {
+        email: email,
+    };
+
+    // Sign the token with a secret key and set an expiration time
+    const token = jwt.sign(payload, globals.JWT_SECRET, { expiresIn: '1h' }); // Expires in 1 hour
+    return token;
+}
+
 
 //retrieve user's stripe customer id 
 exports.retrieveCustomerId = async (req, res) => {
@@ -26,7 +39,8 @@ exports.resetPasswordEmail = async (req, res) => {
             return res.status(400).send({ message: 'Email is required.', status: 400 });
         }
         //send password reset email to user
-        const bodyData = getHtmlBody();
+        const resetToken = generateResetToken(email);
+        const bodyData = getHtmlBody(resetToken);
         const emailOptions = {
             receiverEmail: email,
             subject: 'Password Reset',
@@ -42,7 +56,7 @@ exports.resetPasswordEmail = async (req, res) => {
         res.status(500).json({ message: 'Internal server error', status: 500 });
     }
 };
-function getHtmlBody (){
+function getHtmlBody(resetToken){
     const publicDir = path.join(__dirname, '..', '..', 'public',);
     
     const filePath = path.join(publicDir, 'appLogo.jpg');
@@ -57,7 +71,7 @@ function getHtmlBody (){
         <h2 style="color: #333333;">Reset your password:</h2>
         <p>You've submitted a password change request. Click the link below to change your password:</p>
         <div style="text-align: center; margin: 20px 0;">
-            <a href="${globals.FIRST_FRONTEND_URL}/reset" style="background-color: #3c79e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-size: 16px;">Change Password</a>
+            <a href="${globals.FIRST_FRONTEND_URL}/reset/${resetToken}" style="background-color: #3c79e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-size: 16px;">Change Password</a>
         </div>
         <p>Yours securely,</p>
         <p>Funelia Team</p>
@@ -67,3 +81,30 @@ function getHtmlBody (){
     `
     return emailHtmlBody;
 }
+
+exports.verifyTokenAndResetPassword = async (req, res) => {
+    const { token, newPassword } = req.body;
+
+    try {
+        // Verify the token
+        const decoded = jwt.verify(token, globals.JWT_SECRET);
+
+        // Extract the email from the decoded token
+        const email = decoded.email;
+
+        // Reset the password
+        const user = await UserModel.findOne({ email: email });
+        if (!user) {
+            return res.status(400).send({ message: 'Invalid email.', status: 400 });
+        }
+        const salt = await bcrypt.genSalt(10);
+        user.password = await bcrypt.hash(newPassword, salt);
+        await user.save();
+
+        res.status(200).send({ message: 'Password reset successfully.', status: 200 });
+    } catch (error) {
+        logger.error(error);
+        res.status(400).send({ message: 'Invalid or expired token.', status: 400 });
+    }
+};
+
