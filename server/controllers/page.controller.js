@@ -52,12 +52,15 @@ exports.updatePage = async (req, res) => {
         }
         const id = req.params.id;
         let bodyData = req.body;
-        const data = await PagesModel.findByIdAndUpdate(id, {$set: bodyData}, { new: true })
+        const data = await PagesModel.findOne({ id: id });
+        
         if (!data) {
             res.status(404).send({
                 message: 'Page not found.', status: 404
             });
         }else{
+            console.log(data._id, bodyData)
+            await PagesModel.updateOne({_id: data._id }, bodyData);
             res.send({ message: "Page updated successfully.", status: 200})
         }
     } catch (error) {
