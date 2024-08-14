@@ -166,7 +166,7 @@ exports.verifyUserSession = async (req, res) => {
                 if(session)
                 {
                   const user = await User.findOne({ _id: session.user })
-                  res.status(200).send( { isValidSession: true, status: 200 });
+                  res.status(200).send( { isValidSession: true, isSubscription: user?.hasAccess, status: 200 });
                 }
                 else
                   return res.status(401).send({ message: "Invalid Token. Please Login", isValidSession: false, status: 401 });
