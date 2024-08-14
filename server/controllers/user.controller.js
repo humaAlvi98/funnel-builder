@@ -16,7 +16,6 @@ function generateResetToken(email) {
     return token;
 }
 
-
 //retrieve user's stripe customer id 
 exports.retrieveCustomerId = async (req, res) => {
     try {
@@ -56,6 +55,7 @@ exports.resetPasswordEmail = async (req, res) => {
         res.status(500).json({ message: 'Internal server error', status: 500 });
     }
 };
+
 function getHtmlBody(resetToken){
     const publicDir = path.join(__dirname, '..', '..', 'public',);
     
@@ -105,6 +105,20 @@ exports.verifyTokenAndResetPassword = async (req, res) => {
     } catch (error) {
         logger.error(error);
         res.status(400).send({ message: 'Invalid or expired token.', status: 400 });
+    }
+};
+
+exports.getUserData = async (req, res) => {
+    try {
+        let id = req.params.id;
+        const user = await UserModel.findById(id).select('-password -priceId');;
+        if (!user) {
+            return res.status(404).send({ message: 'User not found.', status: 404 });
+        }
+        res.status(200).send({ user: user, status: 200});
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({ message: 'Internal server error', status: 500 });
     }
 };
 
