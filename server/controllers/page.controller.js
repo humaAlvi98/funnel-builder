@@ -59,7 +59,6 @@ exports.updatePage = async (req, res) => {
                 message: 'Page not found.', status: 404
             });
         }else{
-            console.log(data._id, bodyData)
             await PagesModel.updateOne({_id: data._id }, bodyData);
             res.send({ message: "Page updated successfully.", status: 200})
         }
