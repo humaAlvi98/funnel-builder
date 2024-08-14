@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const PageSchema = new mongoose.Schema({
+    id: { type: String },
     name: { type: String },
     jsonData: { type: Object },
     order: {  type: Number },
