@@ -52,6 +52,10 @@ app.use('/publishedCampaign', PublishedCampaignRoute);
 const ContactRoute = require('./routes/campaignContact.route');
 app.use('/campaignContact', ContactRoute);
 
+//User route
+const UserRoute = require('./routes/user.route');
+app.use('/user', UserRoute);
+
 app.use(verifyToken);
 
 //Page route
@@ -69,10 +73,6 @@ app.use('/template', TemplateRoute);
 //OnBoarding Response route
 const OnBoardingResponseRoute = require('./routes/onBoardingResponses.route');
 app.use('/onboardingResponse', OnBoardingResponseRoute);
-
-//User route
-const UserRoute = require('./routes/user.route');
-app.use('/user', UserRoute);
 
 //Workspace route
 const WorkspaceRoute = require('./routes/workspace.route');

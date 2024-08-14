@@ -1,7 +1,9 @@
 const express = require('express')
 const router = express.Router();
 const userController = require("../controllers/user.controller")
+const verifyToken = require("../middlewares/auth");
 
-router.get('/retrieveCustomerId/:id', userController.retrieveCustomerId);
+router.get('/retrieveCustomerId/:id', verifyToken, userController.retrieveCustomerId);
+router.post('/resetPassword', userController.resetPasswordEmail);
 
 module.exports = router;

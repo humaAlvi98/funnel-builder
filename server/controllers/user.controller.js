@@ -1,5 +1,8 @@
 const UserModel = require('../models/user');
 const logger = require('../config/logger');
+const { sendEmail } = require('../utils/helpers/sendEmail');
+const path = require('path');
+const globals = require('../../global');
 
 //retrieve user's stripe customer id 
 exports.retrieveCustomerId = async (req, res) => {
@@ -16,4 +19,51 @@ exports.retrieveCustomerId = async (req, res) => {
     }
 };
 
+exports.resetPasswordEmail = async (req, res) => {
+    try {
+        const email = req.body.email;
+        if(!email) {
+            return res.status(400).send({ message: 'Email is required.', status: 400 });
+        }
+        //send password reset email to user
+        const bodyData = getHtmlBody();
+        const emailOptions = {
+            receiverEmail: email,
+            subject: 'Password Reset',
+            htmlBody: bodyData
+        }
+        const emailRes = await sendEmail(emailOptions);
+        if(emailRes)
+            res.status(200).send({ message: 'Email sent successfully.', status: 200 });
+        else
+            res.status(500).send({ message: 'Unable to send reset password email. Please try again.', status: 500 });
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({ message: 'Internal server error', status: 500 });
+    }
+};
+function getHtmlBody (){
+    const publicDir = path.join(__dirname, '..', '..', 'public',);
+    
+    const filePath = path.join(publicDir, 'appLogo.jpg');
+    //const imageUrl = `${globals.BACKEND_URL}/public/${path.basename(filePath)}`;
+    const imageUrl = 'https://i.imgur.com/CauPncT.png'
 
+    const emailHtmlBody = 
+    `<div style="font-family: Arial, sans-serif; color: #333333; line-height: 1.6; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #dddddd; border-radius: 10px;">
+        <div style="text-align: center;">
+            <img src="${imageUrl}" alt="Logo" style="max-width: 100px; margin-bottom: 20px;" />
+        </div>
+        <h2 style="color: #333333;">Reset your password:</h2>
+        <p>You've submitted a password change request. Click the link below to change your password:</p>
+        <div style="text-align: center; margin: 20px 0;">
+            <a href="${globals.FIRST_FRONTEND_URL}/reset" style="background-color: #3c79e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-size: 16px;">Change Password</a>
+        </div>
+        <p>Yours securely,</p>
+        <p>Funelia Team</p>
+        <p style="color: #999999; font-size: 12px; text-align: center;">Funelia Team</p>
+        <p style="color: #999999; font-size: 12px; text-align: center;">Got a question you want us to answer? <a href="https://your-contact-link.com" style="color: #3c79e6;">Get in contact</a></p>
+    </div>
+    `
+    return emailHtmlBody;
+}
