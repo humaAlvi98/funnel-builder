@@ -98,8 +98,8 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
     try {
         const campaign = await CampaignModel.findById(campaignId);
     
-        if (!campaign) {
-        return res.status(404).send({ message: 'Campaign not found', status: 404 });
+        if (!campaign || campaign?.status === 'draft' ) {
+            return res.status(404).send({ message: 'Campaign not found', status: 404 });
         }
     
         const pageIds = campaign.pages; // Assuming `pages` is an array of ObjectId references
