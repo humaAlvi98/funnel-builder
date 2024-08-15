@@ -29,8 +29,12 @@ app.listen(port, () => console.log(`Server running on port ${port}`));
 // Import routes
 
 //Stripe webhook
-const StripeRoute = require("./routes/stripeWebhooks.route");
-app.use("/stripe", bodyParser.raw({ type: '*/*' }), StripeRoute);
+// Middleware to parse raw body for webhook verification
+app.use('/stripe/webhook', bodyParser.raw({ type: 'application/json' }));
+
+// Import and use the Stripe routes
+const StripeRoute = require('./routes/stripeWebhooks.route');
+app.use('/stripe/webhook', StripeRoute);
 
 //Auth route
 const AuthRoute = require('./routes/auth.route');
@@ -56,11 +60,11 @@ app.use('/campaignContact', ContactRoute);
 const UserRoute = require('./routes/user.route');
 app.use('/user', UserRoute);
 
-app.use(verifyToken);
-
 //Page route
 const PageRoute = require('./routes/page.route');
 app.use('/page', PageRoute);
+
+app.use(verifyToken);
 
 //Campaign route
 const CampaignRoute = require('./routes/campaign.route');

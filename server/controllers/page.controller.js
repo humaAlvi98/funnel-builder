@@ -90,3 +90,34 @@ exports.updatePage = async (req, res) => {
         return res.status(500).send({ message: 'Internal server error', status: 500 });
     }        
 };
+
+exports.getCampaignPageByUserDefinedId = async (req, res) => {
+    const campaignId = req.params.campaignId;
+    const id = req.params.id; // This is the param representing the page's id, not the _id
+    
+    try {
+        const campaign = await CampaignModel.findById(campaignId);
+    
+        if (!campaign) {
+        return res.status(404).send({ message: 'Campaign not found', status: 404 });
+        }
+    
+        const pageIds = campaign.pages; // Assuming `pages` is an array of ObjectId references
+    
+        // Fetch all pages that are referenced by these IDs
+        const pages = await PagesModel.find({ _id: { $in: pageIds } });
+    
+        // Find the page whose `id` matches the `req.params.id`
+        const pageToUpdate = pages.find(page => page.id === id); // `id` is not `_id`, it's a custom field
+    
+        if (!pageToUpdate) {
+            return res.status(404).send({ message: 'Page not found', status: 404 });
+        }
+        return res.status(200).send({ page: pageToUpdate, status: 200 });
+        
+    } catch (error) {
+        logger.error(error);
+        return res.status(500).send({ message: 'Internal server error', status: 500 });
+    }        
+};
+
