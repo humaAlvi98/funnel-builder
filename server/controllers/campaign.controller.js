@@ -298,7 +298,7 @@ exports.getAllCampaignPages = async (req, res) => {
         .populate([
          {
             path: 'pages',
-            select: '_id name order' 
+            select: '_id name order id' 
          }
         ]);
         if(!campaign){
@@ -307,7 +307,7 @@ exports.getAllCampaignPages = async (req, res) => {
 
         // Extract and send only the required fields from pages
         const pagesData = campaign.pages.map(page => ({
-            _id: page._id,
+            id: page.id,
             name: page.name,
             order: page.order
         }));
