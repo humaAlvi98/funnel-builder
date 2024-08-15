@@ -14,6 +14,7 @@ const UserSchema = new mongoose.Schema({
     priceId: {type: String },
     hasAccess: { type: Boolean, default: false },
     isDeleted: { type: Boolean, default: false },
+    imageUrl: { type: String }
 });
 UserSchema.index(
   { email: 1},
