@@ -20,6 +20,10 @@ function generateResetToken(email) {
 exports.retrieveCustomerId = async (req, res) => {
     try {
         let id = req.params.id;
+        if(!id)
+            return res.status(400).send({ message: 'User id is required.', status: 400 });
+
+        // Find the user by ID and retrieve their customer ID
         const user = await UserModel.findById(id);
         if (!user) {
             return res.status(404).send({ message: 'User not found.', status: 404 });
@@ -122,3 +126,23 @@ exports.getUserData = async (req, res) => {
     }
 };
 
+exports.updateUser = async (req, res) => {
+    if(req.body === null || Object.keys(req.body).length === 0 ) {
+        return res.status(400).send({ message: "Body can not be empty.", status: 400 });
+    }
+    try {
+        const bodyData = req.body;
+        if(bodyData.email || bodyData.password || bodyData.customerId || bodyData.hasAccess || bodyData.isDeleted || bodyData.priceId){
+            return res.status(400).send({ message: "This field can't be updated.", status: 400 });
+        }
+        let id = req.params.id;
+        const user = await UserModel.findByIdAndUpdate(id, {$set: bodyData}, { new: true })
+        if (!user) {
+            return res.status(404).send({ message: 'User not found.', status: 404 });
+        }
+        res.send({ message: "User updated successfully.", status: 200})
+    } catch (error) {
+        log.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500});
+    }
+};
