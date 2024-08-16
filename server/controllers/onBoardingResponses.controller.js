@@ -1,6 +1,7 @@
 const onBoardingResponsesModel = require("../models/onBoardingResponses");
 const logger = require("../config/logger");
 const mongoose = require("mongoose");
+const User = require("../models/user");
 
 exports.create = async (req, res) => {
     const data = req.body;
@@ -9,7 +10,8 @@ exports.create = async (req, res) => {
         return res.status(400).send({ message: "Body can not be empty.", status: 400 });
     }
     else
-    {
+    {   
+        const user = await User.findOneAndUpdate({ _id: data.user }, {hasAccess: true}, { new: true });
         const newResponse = new onBoardingResponsesModel(data);
         await newResponse.save().then(data => {
                 res.send({
