@@ -43,7 +43,7 @@ exports.resetPasswordEmail = async (req, res) => {
         }
         //send password reset email to user
         const resetToken = generateResetToken(email);
-        const bodyData = getHtmlBody(resetToken);
+        const bodyData = getHtmlBody(resetToken, email);
         const emailOptions = {
             receiverEmail: email,
             subject: 'Password Reset',
@@ -60,7 +60,7 @@ exports.resetPasswordEmail = async (req, res) => {
     }
 };
 
-function getHtmlBody(resetToken){
+function getHtmlBody(resetToken, email){
     const publicDir = path.join(__dirname, '..', '..', 'public',);
     
     const filePath = path.join(publicDir, 'appLogo.jpg');
@@ -75,7 +75,7 @@ function getHtmlBody(resetToken){
         <h2 style="color: #333333;">Reset your password:</h2>
         <p>You've submitted a password change request. Click the link below to change your password:</p>
         <div style="text-align: center; margin: 20px 0;">
-            <a href="${globals.FIRST_FRONTEND_URL}/reset?token=${resetToken}" style="background-color: #3c79e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-size: 16px;">Change Password</a>
+            <a href="${globals.FIRST_FRONTEND_URL}/reset?token=${resetToken}&email=${email}" style="background-color: #3c79e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-size: 16px;">Change Password</a>
         </div>
         <p>Yours securely,</p>
         <p>Funelia Team</p>
