@@ -105,7 +105,8 @@ exports.delete = async (req,res) => {
 
 exports.findAll = async (req, res) => {
     try {
-        const data = await CampaignContact.find({});
+        const id = req.params.id;
+        const data = await CampaignContact.find({   campaign: id });
         res.status(200).json({ data, status: 200 });
     } catch (error) {
         logger.error(error)
