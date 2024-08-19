@@ -7,5 +7,6 @@ router.get('/retrieveCustomerId/:id', verifyToken, userController.retrieveCustom
 router.post('/resetPassword', userController.resetPasswordEmail);
 router.post('/updatePassword', userController.verifyTokenAndResetPassword);
 router.get('/getById/:id',verifyToken, userController.getUserData);
+router.post('/MakeUserSubscribed', verifyToken, userController.makeUserSubscribed);
 
 module.exports = router;

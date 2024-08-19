@@ -146,3 +146,19 @@ exports.updateUser = async (req, res) => {
         res.status(500).json({message: 'Internal server error', status: 500});
     }
 };
+
+exports.makeUserSubscribed = async (req, res) => {
+    try {
+        const { id } = req.body; 
+        const user = await UserModel.findById(id);
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        user.hasAccess = true; 
+        await user.save();
+        res.status(200).json(user);
+    } catch (error) {
+        // Handle server errors
+        res.status(500).json({ message: 'Server error', error: error.message });
+    }
+};
