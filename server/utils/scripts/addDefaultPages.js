@@ -433,7 +433,8 @@ async function createPages() {
                 }
             },
             order: 1,
-            name: "Start"
+            name: "Start",
+            id: "start"
         }
     ] 
     let Page= {};
