@@ -5,6 +5,7 @@ const bodyParser = require("body-parser");
 const app = express();
 const verifyToken = require('./middlewares/auth');
 const path = require('path');
+const isSubscriptionValid = require('./middlewares/isSubscriptionValid');
 
 const corsOptions = {
   origin: ['http://localhost:3000', 'http://localhost:3001', 'http://192.168.0.13:3000', 'http://192.168.0.13:3001'] // Replace with your specific origin
