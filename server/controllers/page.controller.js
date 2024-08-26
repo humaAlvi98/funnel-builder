@@ -127,7 +127,7 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
 async function getUserAnonymousId(userId){
     try {
         const { nanoid } = await import('nanoid');  // Use dynamic import
-        if(userId)
+        if(userId && userId !== 'null' && userId !== null)
             return userId;
         else{
             const id = nanoid(10);
