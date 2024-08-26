@@ -94,6 +94,8 @@ exports.updatePage = async (req, res) => {
 exports.getCampaignPageByUserDefinedId = async (req, res) => {
     const campaignId = req.params.campaignId;
     const id = req.params.id; // This is the param representing the page's id, not the _id
+    const anonymousId = req.query.anonymousId
+    let userId = await getUserAnonymousId(anonymousId);
     
     try {
         const campaign = await CampaignModel.findById(campaignId);
@@ -113,7 +115,7 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
         if (!pageToUpdate) {
             return res.status(404).send({ message: 'Page not found', status: 404 });
         }
-        return res.status(200).send({ page: pageToUpdate, status: 200 });
+        return res.status(200).send({ page: pageToUpdate, anonymousId: userId, status: 200 });
         
     } catch (error) {
         logger.error(error);
@@ -121,3 +123,19 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
     }        
 };
 
+
+async function getUserAnonymousId(userId){
+    try {
+        const { nanoid } = await import('nanoid');  // Use dynamic import
+        if(userId)
+            return userId;
+        else{
+            const id = nanoid(10);
+            // prefix = prefix ? `${prefix}_` : "";
+            return `id_${id}`;
+        }
+    } catch (error) {
+        logger.error(error);
+        return null;
+    }
+}
