@@ -17,6 +17,9 @@ const corsOptions = {
 //middleware
 app.use(cors(corsOptions));
 
+// Middleware to parse raw body for webhook verification
+app.use('/stripe/webhook', bodyParser.raw({ type: 'application/json' }));
+
 app.use(express.json({ limit: '500mb' }));
 
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -29,11 +32,7 @@ app.listen(port, () => console.log(`Server running on port ${port}`));
 
 // Import routes
 
-//Stripe webhook
-// Middleware to parse raw body for webhook verification
-app.use('/stripe/webhook', bodyParser.raw({ type: 'application/json' }));
-
-// Import and use the Stripe routes
+// Stripe route
 const StripeRoute = require('./routes/stripeWebhooks.route');
 app.use('/stripe', StripeRoute);
 
