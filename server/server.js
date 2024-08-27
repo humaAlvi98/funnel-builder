@@ -35,7 +35,7 @@ app.use('/stripe/webhook', bodyParser.raw({ type: 'application/json' }));
 
 // Import and use the Stripe routes
 const StripeRoute = require('./routes/stripeWebhooks.route');
-app.use('/stripe/webhook', StripeRoute);
+app.use('/stripe', StripeRoute);
 
 //Auth route
 const AuthRoute = require('./routes/auth.route');
