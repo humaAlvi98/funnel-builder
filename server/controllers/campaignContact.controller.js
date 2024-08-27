@@ -2,9 +2,11 @@ const CampaignContact = require('../models/campaignContact');
 const logger = require('../config/logger');
 const Campaign = require('../models/campaign');
 const mongoose = require('mongoose');
+const CampaignUserResponse = require('../models/campaignUserResponse');
 
 exports.create = async (req, res) => {
     const data = req.body;
+    const anonymousId = req.body.anonymousId;
 
     if (req.body === null || Object.keys(req.body).length === 0 ){
         return res.status(400).send({ message: "Body can not be empty.", status: 400 });
@@ -17,13 +19,17 @@ exports.create = async (req, res) => {
             let updatedContact = {};
             const campaign = await Campaign.findOne({ _id: data.campaign});
             const foundContact = await CampaignContact.findOne({ email: data.email, campaign: data.campaign, company: data.company });
-            if(foundContact){
+            if(foundContact){   
                 updatedContact = await CampaignContact.findByIdAndUpdate(foundContact._id, {$set: data}, { new: true });
                 await updateStatus(campaign, "New", foundContact.status);
             }
             else{
                 updatedContact = await CampaignContact.create(data);
                 await updateStatus(campaign, "New")
+                //need to add new contact to campaign user response
+                if(anonymousId){
+                    const userResponse = await CampaignUserResponse.findOneAndUpdate({ anonymousId: anonymousId, campaign: data.campaign }, { campaignContact: updatedContact._id }, { new: true });
+                }
             }
             
             res.send({
