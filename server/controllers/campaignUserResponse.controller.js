@@ -51,12 +51,12 @@ exports.getAllCampaignUserResponses = async (req, res) => {
 
         // Fetch all campaign contacts for the given campaign
         const campaignContacts = await CampaignContact.find({ campaign: campaignId });
-
+        
         // Map the user responses with their corresponding campaign contacts
         const mappedResponses = campaignUserResponses.map(userResponse => {
      
             const campaignContact = campaignContacts.find(contact => 
-                contact._id.toString() === userResponse.campaignContact._id.toString()
+                contact?._id.toString() === userResponse?.campaignContact?._id.toString()
             );
             return {
                 ...userResponse._doc,
