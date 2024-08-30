@@ -58,11 +58,15 @@ exports.getAllCampaignUserResponses = async (req, res) => {
             const campaignContact = campaignContacts.find(contact => 
                 contact?._id.toString() === userResponse?.campaignContact?._id.toString()
             );
-            return {
-                ...userResponse._doc,
-                campaignContact: userResponse?.campaignContact?._doc
-            };
-        });
+            if(campaignContact){
+                return {
+                    ...userResponse._doc,
+                    campaignContact: userResponse?.campaignContact?._doc
+                };
+            }
+            return undefined;
+        })
+        .filter(response => response !== undefined && response !== null); // Filter out undefined or null values
 
         // Send the mapped responses as the result
         res.status(200).send({data: mappedResponses, status: 200});
