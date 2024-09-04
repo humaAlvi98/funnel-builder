@@ -29,6 +29,17 @@ exports.create = async (req, res) => {
                 //need to add new contact to campaign user response
                 if(anonymousId){
                     const userResponse = await CampaignUserResponse.findOneAndUpdate({ anonymousId: anonymousId, campaign: data.campaign }, { campaignContact: updatedContact._id }, { new: true });
+            
+                    if(!userResponse){
+                        let campaignUserResponse = new CampaignUserResponse({
+                            campaign: data.campaign,
+                            company: data.company,
+                            anonymousId,
+                            campaignContact: updatedContact._id,
+                            userResponsePages: [] // Initialize the array
+                        });
+                        await campaignUserResponse.save();
+                    }
                 }
             }
             
