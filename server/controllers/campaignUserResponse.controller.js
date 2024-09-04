@@ -66,7 +66,7 @@ exports.getAllCampaignUserResponses = async (req, res) => {
             } else {
                 return {
                     userResponsePages: [],
-                    campaignConatct: contact
+                    campaignContact: contact
                 }
             }
         });
