@@ -53,21 +53,24 @@ exports.getAllCampaignUserResponses = async (req, res) => {
         const campaignContacts = await CampaignContact.find({ campaign: campaignId });
         
         // Map the user responses with their corresponding campaign contacts
-        const mappedResponses = campaignUserResponses.map(userResponse => {
-     
-            const campaignContact = campaignContacts.find(contact => 
-                contact?._id.toString() === userResponse?.campaignContact?._id.toString()
+        const mappedResponses = campaignContacts.map(contact => {
+            const userResponse = campaignUserResponses.find(response => 
+                response?.campaignContact?._id.toString() === contact._id.toString()
             );
-            if(campaignContact){
+
+            if (userResponse) {
                 return {
                     ...userResponse._doc,
-                    campaignContact: userResponse?.campaignContact?._doc
+                    campaignContact: contact
                 };
+            } else {
+                return {
+                    userResponsePages: [],
+                    campaignConatct: contact
+                }
             }
-            return undefined;
-        })
-        .filter(response => response !== undefined && response !== null); // Filter out undefined or null values
-
+        });
+     
         // Send the mapped responses as the result
         res.status(200).send({data: mappedResponses, status: 200});
         
