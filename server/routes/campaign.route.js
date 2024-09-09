@@ -13,4 +13,5 @@ router.post ('/addPage/:id', CampaignController.addCampaignPage);
 router.patch('/publish/:id', CampaignController.publishCampaign);
 router.get('/getByCompanyId/:id', CampaignController.getCampaignsByCompany);
 router.get('/getCampaignPages/:id', CampaignController.getAllCampaignPages);
+router.patch('/markFavorite/:id', CampaignController.addCampaignToFavorite);
 module.exports = router;

@@ -362,3 +362,30 @@ function defaultCampaignAttributes (){
         }
     }
 }
+
+exports.addCampaignToFavorite = async (req, res) => {
+    try {
+        if(req.body === null || Object.keys(req.body).length === 0 ) {
+            return res.status(400).send({ message: "Body can not be empty.", status: 400 });
+        }
+
+        const id = req.params.id;
+
+        if (typeof req.body.isFav !== 'boolean') {
+            return res.status(400).json({ message: 'Incompatible data type.', status: 400 });
+        }
+        const isFav = req.body.isFav;
+
+        const data = await CampaignModel.findByIdAndUpdate(id, {'attributes.isFav': isFav}, { new: true })
+        if (!data) {
+            res.status(404).send({
+                message: 'Campaign not found.', status: 404
+            });
+        }else{
+            res.send({ message: "Campaign updated successfully.", status: 200})
+        }
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500}); 
+    }
+};
