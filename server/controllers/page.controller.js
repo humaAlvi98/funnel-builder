@@ -2,6 +2,7 @@ const PagesModel = require("../models/page");
 const logger = require("../config/logger");
 const mongoose = require("mongoose");
 const CampaignModel = require("../models/campaign");
+import nanoid from 'nanoid-esm';  // Use dynamic import
 
 exports.create = async (req, res) => {
     const data = req.body;
@@ -126,7 +127,6 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
 
 async function getUserAnonymousId(userId){
     try {
-        const { nanoid } = await import('nanoid');  // Use dynamic import
         if(userId && userId !== 'null' && userId !== null)
             return userId;
         else{

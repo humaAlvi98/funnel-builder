@@ -23,6 +23,7 @@
     "mongodb": "^5.1.0",
     "mongoose": "^7.0.3",
     "nanoid": "^5.0.7",
+    "nanoid-esm": "^2.1.0-esm.4",
     "nodemailer": "^6.9.14",
     "nodemon": "^2.0.22",
     "pino": "^8.14.1",
