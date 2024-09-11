@@ -162,3 +162,37 @@ exports.makeUserSubscribed = async (req, res) => {
         res.status(500).json({ message: 'Server error', error: error.message });
     }
 };
+
+exports.updateNameAndPassword = async (req, res) => {
+    if(req.body === null || Object.keys(req.body).length === 0 ) {
+        return res.status(400).send({ message: "Body can not be empty.", status: 400 });
+    }
+    try {
+        const bodyData = req.body;
+        if(!bodyData.name && !bodyData.newPassword){
+            return res.status(400).send({ message: "Name or password is required.", status: 400 });
+        }
+        let id = req.params.id;
+
+        const user = await UserModel.findOne({ _id: id });
+        if (!user) {
+            return res.status(400).send({ message: 'Invalid email.', status: 400 });
+        }
+        if(bodyData.newPassword){
+            const isValidPassword = bcrypt.compareSync(bodyData?.oldPassword, user.password);
+            if (!isValidPassword) return res.status(400).json({ message: 'Wrong password.', status:400 });
+    
+            const salt = await bcrypt.genSalt(10);
+            user.password = await bcrypt.hash(bodyData?.newPassword, salt);
+        }
+        if(bodyData.name)
+            user.name = bodyData?.name;
+
+        await user.save();
+
+        res.send({ message: "User updated successfully.", status: 200})
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({message: 'Internal server error', status: 500});
+    }
+};

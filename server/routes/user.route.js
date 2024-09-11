@@ -8,5 +8,6 @@ router.post('/resetPassword', userController.resetPasswordEmail);
 router.post('/updatePassword', userController.verifyTokenAndResetPassword);
 router.get('/getById/:id',verifyToken, userController.getUserData);
 router.post('/MakeUserSubscribed', verifyToken, userController.makeUserSubscribed);
+router.patch('/updateUser/:id', verifyToken, userController.updateNameAndPassword);
 
 module.exports = router;
