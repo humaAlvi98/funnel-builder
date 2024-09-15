@@ -3,6 +3,9 @@ const logger = require('../config/logger');
 const Campaign = require('../models/campaign');
 const mongoose = require('mongoose');
 const CampaignUserResponse = require('../models/campaignUserResponse');
+const { sendEmail } = require('../utils/helpers/sendEmail');
+const globals = require('../../global');
+const path = require('path');
 
 exports.create = async (req, res) => {
     const data = req.body;
@@ -42,7 +45,7 @@ exports.create = async (req, res) => {
                     }
                 }
             }
-            
+            await sendLeadEmail(updatedContact, campaign)
             res.send({
                 message: "Contact is saved successfully.",
                 data: updatedContact, 
@@ -197,4 +200,118 @@ async function decrementStatus( campaign, status) {
         throw new Error(error);
     }
    
+}
+
+async function sendLeadEmail(campaignContact, campaign){
+    try {
+
+        const campaignUserResponse = await CampaignUserResponse.find({ campaignContact: campaignContact?._id });
+        const userEmails = await getUserEmailsFromCampaign(campaign?._id);
+        const bodyData = getEmailBody(campaignContact, campaignUserResponse, campaign);
+        const emailOptions = {
+            receiverEmail: userEmails.length > 0 ? userEmails[0] : null,
+            subject: 'New Lead ✨',
+            htmlBody: bodyData
+        }
+        const emailRes = await sendEmail(emailOptions);
+    } catch (error) {
+        logger.error(error);
+    }
+    return;
+}
+function getEmailBody(campaignContact, campaignUserResponse, campaign) {
+    let questionsAndAnswers = [];
+
+    if(campaignUserResponse.length > 0) {
+        campaignUserResponse[0].userResponsePages?.forEach((response, index) => {
+            questionsAndAnswers.push({ question: response.question, answer: response.answer}); 
+        });
+    }
+    
+    let dynamicContent = '';
+    
+    questionsAndAnswers.forEach(item => {
+        dynamicContent += `
+            <p style="font-size: 16px; line-height: 1.6; color: #888888;">
+                <span style="font-size: 16px; font-weight: normal;">${item.question}</span><br>
+                <span style="font-size: 16px;">${item.answer}</span>
+            </p>
+        `;
+    });
+    
+    const publicDir = path.join(__dirname, '..', '..', 'public',);
+    
+    const filePath = path.join(publicDir, 'appLogo.jpg');
+    const imageUrl = 'https://i.imgur.com/CauPncT.png'
+    const perspectiveUrl = globals.FIRST_FRONTEND_URL + '/settings';
+    const emailBody = 
+    `<div style="font-family: Arial, sans-serif; color: #333333; line-height: 1.6; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #dddddd; border-radius: 10px;">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <img src="${imageUrl}" alt="Logo" style="max-width: 50px; margin-bottom: 20px;" />
+        </div>            
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h1 style="color: #333333; font-size: 28px; margin-bottom: 10px;">New Lead! ✨</h1>
+            <a href="${perspectiveUrl}" style="display: inline-block; margin-bottom: 20px; text-decoration: none; color: #007bff; font-size: 16px;">View contact in Funelia</a>
+        </div>
+    
+        <p style="font-size: 16px; line-height: 1.6;">
+            <span style="color: #888888;">Funnel</span><br>
+            ${campaign.name}
+        </p>
+    
+        <p style="font-size: 16px; line-height: 1.6;">
+            <span style="color: #888888;">Your e-mail address</span><br>
+            <a href="mailto:${campaignContact?.email}" style="color: #007bff; text-decoration: none;">${campaignContact?.email}</a>
+        </p>
+    
+        <p style="font-size: 16px; line-height: 1.6;">
+            <span style="color: #888888;">Your phone number</span><br>
+            <a href="tel:+${campaignContact?.phone}" style="color: #007bff; text-decoration: none;">
+                ${campaignContact?.phone}
+            </a>
+        </p>
+    
+        <p style="font-size: 16px; line-height: 1.6;">
+            <span style="color: #888888;">Your name</span><br>
+            ${campaignContact?.name}
+        </p>
+    
+        ${dynamicContent}
+    
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="${globals.FIRST_FRONTEND_URL}" style="background-color: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-size: 16px;">View More</a>
+        </div>
+    
+        <p style="margin-top: 40px; text-align: center; font-size: 14px; color: #999;">
+            Yours securely,<br>
+            Funelia Team
+        </p>
+    </div>`;
+
+    
+    return emailBody;
+}
+
+async function getUserEmailsFromCampaign(campaignId) {
+    try {
+        const campaign = await Campaign.findById(campaignId)
+            .populate({
+                path: 'company',   // Populate the company field in the Campaign
+                populate: {
+                    path: 'users',   // Within the populated company, populate the users field
+                    select: 'email'  // Only select the email field from the users
+                }
+            })
+            .exec();
+  
+        if (campaign && campaign.company && campaign.company.users) {
+            const userEmails = campaign.company.users.map(user => user.email); // Extract emails from users
+            return userEmails;
+        } else {
+            return [];  // Return empty array if no users found
+        }
+    } catch (error) {
+        logger.error('Error fetching user emails:', error);
+        return [];
+    }
 }
