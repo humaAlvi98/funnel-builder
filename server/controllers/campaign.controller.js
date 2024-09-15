@@ -65,14 +65,14 @@ exports.createCampaign = async (req, res) => {
             pages: newPages.map(page => page._id),
         });
        
-        // try {
-        //     let company = await updateCompanyUsage(req.body.companyId)   
-        //     if(company){
+        try {
+            let company = await updateCompanyUsage(req.body.companyId)   
+            if(company){
                 await newCampaign.save();
-        //     }
-        // } catch (error) {
-        //     throw new Error(error.message);
-        // }
+            }
+        } catch (error) {
+            throw new Error(error.message);
+        }
         const company = await CompanyModel.findById(req.body.companyId);
         if(company){
             //adding campaign in default workspace
@@ -149,15 +149,15 @@ exports.deleteCampaign = async (req,res) => {
                 message: 'Campaign not found.', status: 404
             });
         }else{
-            // try {
-            //     let company = await decrementCompanyUsage(data?.company)
-            //     if(company){
+            try {
+                let company = await decrementCompanyUsage(data?.company)
+                if(company){
                     await CampaignModel.deleteOne({_id: id});
                     const workspace = await WorkspaceModel.findOneAndUpdate({ 'campaigns': id }, { $pull: { campaigns: id } }, { new: true });
-            //     }
-            // } catch (error) {
-            //     throw new Error(error.message);
-            // }
+                }
+            } catch (error) {
+                throw new Error(error.message);
+            }
             res.send({ message: "Campaign deleted successfully.", status: 200})
         }
     } catch (error) {

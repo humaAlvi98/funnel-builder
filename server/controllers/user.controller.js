@@ -1,4 +1,5 @@
 const UserModel = require('../models/user');
+const Company = require('../models/company');
 const logger = require('../config/logger');
 const { sendEmail } = require('../utils/helpers/sendEmail');
 const path = require('path');
@@ -112,14 +113,16 @@ exports.verifyTokenAndResetPassword = async (req, res) => {
     }
 };
 
+//get user data and his company info
 exports.getUserData = async (req, res) => {
     try {
         let id = req.params.id;
-        const user = await UserModel.findById(id).select('-password -priceId');;
+        const user = await UserModel.findById(id).select('-password -priceId')
+        const userCompany = await Company.findOne({ users: user._id});
         if (!user) {
             return res.status(404).send({ message: 'User not found.', status: 404 });
         }
-        res.status(200).send({ user: user, status: 200});
+        res.status(200).send({ user: user, company: userCompany, status: 200});
     } catch (error) {
         logger.error(error);
         res.status(500).json({ message: 'Internal server error', status: 500 });
