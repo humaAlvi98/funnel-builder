@@ -6,6 +6,7 @@ const CampaignUserResponse = require('../models/campaignUserResponse');
 const { sendEmail } = require('../utils/helpers/sendEmail');
 const globals = require('../../global');
 const path = require('path');
+const Company = require('../models/company');
 
 exports.create = async (req, res) => {
     const data = req.body;
@@ -45,7 +46,9 @@ exports.create = async (req, res) => {
                     }
                 }
             }
-            await sendLeadEmail(updatedContact, campaign)
+            const userCompany = await Company.findById(campaign?.company);
+            if(userCompany && userCompany?.attributes?.leadEmailNotify === true)
+                await sendLeadEmail(updatedContact, campaign)
             res.send({
                 message: "Contact is saved successfully.",
                 data: updatedContact, 

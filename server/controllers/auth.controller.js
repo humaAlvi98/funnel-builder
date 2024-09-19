@@ -197,6 +197,7 @@ async function addUserOtherData(user){
       const workspace = await WorkspaceModel.create(workspaceData);
       companyData.workspaces = workspace?._id;
       companyData.defaultWorkspace = workspace?._id;
+      companyData.attributes = {};
       const data = await Company.create(companyData);
       return data;
     } catch (error) {

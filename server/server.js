@@ -87,6 +87,10 @@ app.use('/onboardingResponse', OnBoardingResponseRoute);
 const WorkspaceRoute = require('./routes/workspace.route');
 app.use('/workspace', WorkspaceRoute);
 
+//Auth route
+const CompanyRoute = require('./routes/company.route');
+app.use('/company', CompanyRoute);
+
 app.use((req, res, next) => {
   res.status(404).json({
     error: 'API not found',
