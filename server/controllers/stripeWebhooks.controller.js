@@ -5,6 +5,7 @@ const logger = require('../config/logger');
 const UserModel = require('../models/user');
 const CompanyModel = require('../models/company');
 const WorkspaceModel = require('../models/workspace');
+const funnelLimits = require('../utils/helpers/plansMapping');
 
 exports.webhook = async (request, response) => {
   let event = request.body;
@@ -40,12 +41,24 @@ exports.webhook = async (request, response) => {
       const customerSubsData = event.data.object;
       let customerId = customerSubsData.customer;
       let priceId = customerSubsData.plan.id;
-      await UserModel.updateOne(
+      const lookupKey = customerSubsData.plan.lookup_key;
+
+      const funnelLimit = funnelLimits[lookupKey] || 3; // Default funnel limit if lookup_key is not mapped
+
+      const user = await UserModel.updateOne(
         { customerId: customerId },
         {
           $set: {
             priceId: priceId,
             hasAccess: true
+          },
+        }
+      );
+      await Company.updateOne(
+        { users: user._id},
+        {
+          $set: {
+            'attributes.funnelLimit': funnelLimit
           },
         }
       );
@@ -85,14 +98,29 @@ exports.webhook = async (request, response) => {
       break;
     case 'customer.subscription.updated':
       const updatedSubscription = event.data.object;
-      await UserModel.updateOne(
-        { customerId: updatedSubscription.customer },
+      let updateCustomerId = updatedSubscription.customer;
+      let updatePriceId = updatedSubscription.plan.id;
+      const updateLookupKey = updatedSubscription.plan.lookup_key;
+
+      const updateFunnelLimit = funnelLimits[updateLookupKey] || 3; // Default funnel limit if lookup_key is not mapped
+
+      const updateUser = await UserModel.updateOne(
+        { customerId: updateCustomerId },
         {
           $set: {
+            priceId: updatePriceId,
             hasAccess: true
           },
         }
-      );      
+      ); 
+      await Company.updateOne(
+        { users: updateUser._id},
+        {
+          $set: {
+            'attributes.funnelLimit': updateFunnelLimit
+          },
+        }
+      );     
       break;       
     default:
       // Unexpected event type
