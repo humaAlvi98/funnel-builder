@@ -174,7 +174,7 @@ function defaultCampaignAttributes (){
                     "color": "gray"
                 }
             ],
-            visitors: 0
+            visitorsPerMonth: {}
         }
     }
 }

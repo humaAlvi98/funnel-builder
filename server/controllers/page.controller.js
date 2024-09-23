@@ -95,7 +95,7 @@ exports.updatePage = async (req, res) => {
 exports.getCampaignPageByUserDefinedId = async (req, res) => {
     const campaignId = req.params.campaignId;
     const id = req.params.id; // This is the param representing the page's id, not the _id
-    const anonymousId = req.query.anonymousId
+    const anonymousId = req.query.anonymousId;
     let { userId, isAddVisitor } = await getUserAnonymousId(anonymousId);
     
     try {
@@ -118,16 +118,30 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
         }
 
         if (isAddVisitor) {
-            if (campaign.attributes && typeof campaign.attributes.visitors !== 'undefined') {
+            const currentMonth = new Date().toISOString().slice(0, 7); // Format as 'YYYY-MM'
+            if (campaign.attributes) {
+                // Initialize monthly visitors object if not present
+                if (typeof campaign.attributes.visitorsPerMonth === 'undefined') {
+                    campaign.attributes.visitorsPerMonth = {};
+                }
+                
+                // Increment visitor count for the current month
+                campaign.attributes.visitorsPerMonth[currentMonth] = 
+                    (campaign.attributes.visitorsPerMonth[currentMonth] || 0) + 1;
+                
                 await CampaignModel.updateOne(
                     { _id: campaign._id },
-                    { $inc: { 'attributes.visitors': 1 } }
+                    { 
+                        $set: { 'attributes.visitorsPerMonth': campaign.attributes.visitorsPerMonth }
+                    }
                 );
             } else {
-                // Set visitors to 1 if it doesn't exist
+                // Initialize attributes and set the first month's visitor count
                 await CampaignModel.updateOne(
                     { _id: campaign._id },
-                    { $set: { 'attributes.visitors': 1 } }
+                    { 
+                        $set: { 'attributes.visitorsPerMonth': { [currentMonth]: 1 } }
+                    }
                 );
             }
         }
@@ -139,6 +153,7 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
         return res.status(500).send({ message: 'Internal server error', status: 500 });
     }        
 };
+
 
 
 async function getUserAnonymousId(userId){
