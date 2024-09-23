@@ -96,7 +96,7 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
     const campaignId = req.params.campaignId;
     const id = req.params.id; // This is the param representing the page's id, not the _id
     const anonymousId = req.query.anonymousId
-    let userId = await getUserAnonymousId(anonymousId);
+    let { userId, isAddVisitor } = await getUserAnonymousId(anonymousId);
     
     try {
         const campaign = await CampaignModel.findById(campaignId);
@@ -116,6 +116,22 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
         if (!pageToUpdate) {
             return res.status(404).send({ message: 'Page not found', status: 404 });
         }
+
+        if (isAddVisitor) {
+            if (campaign.attributes && typeof campaign.attributes.visitors !== 'undefined') {
+                await CampaignModel.updateOne(
+                    { _id: campaign._id },
+                    { $inc: { 'attributes.visitors': 1 } }
+                );
+            } else {
+                // Set visitors to 1 if it doesn't exist
+                await CampaignModel.updateOne(
+                    { _id: campaign._id },
+                    { $set: { 'attributes.visitors': 1 } }
+                );
+            }
+        }
+        
         return res.status(200).send({ page: pageToUpdate, anonymousId: userId, status: 200 });
         
     } catch (error) {
@@ -128,11 +144,11 @@ exports.getCampaignPageByUserDefinedId = async (req, res) => {
 async function getUserAnonymousId(userId){
     try {
         if(userId && userId !== 'null' && userId !== null)
-            return userId;
+            return { userId: userId, isAddVisitor: false };
         else{
             const id = nanoid(10);
             // prefix = prefix ? `${prefix}_` : "";
-            return `id_${id}`;
+            return {'userId': `id_${id}`, isAddVisitor: true };
         }
     } catch (error) {
         logger.error(error);

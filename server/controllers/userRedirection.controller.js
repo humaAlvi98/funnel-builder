@@ -173,7 +173,8 @@ function defaultCampaignAttributes (){
                     "name": "Accepted",
                     "color": "gray"
                 }
-            ]
+            ],
+            visitors: 0
         }
     }
 }
