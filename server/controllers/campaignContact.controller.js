@@ -161,10 +161,10 @@ async function updateStatus( campaign, newStatus, oldStatus) {
           }
         }
       
-        // Calculate the conversion rate (e.g., Accepted / Total Contacts)
-        const acceptedStatus = analytics.status.find(s => s.name === 'Accepted');
-        if (acceptedStatus) {
-          analytics.conversion = (acceptedStatus.count / analytics.contacts) * 100;
+        // Calculate the conversion rate (e.g., New / Total Contacts)
+        const newStatus = analytics.status.find(s => s.name === 'New');
+        if (newStatus) {
+          analytics.conversion = (newStatus.count / analytics.contacts) * 100;
         }
         
         // Update the campaign with the new analytics
@@ -191,10 +191,10 @@ async function decrementStatus( campaign, status) {
             statusObj.count = 0;
         }
       
-        // Calculate the conversion rate (e.g., Accepted / Total Contacts)
-        const acceptedStatus = analytics.status.find(s => s.name === 'Accepted');
-        if (acceptedStatus) {
-          analytics.conversion = (acceptedStatus.count / analytics.contacts) * 100;
+        // Calculate the conversion rate (e.g., New / Total Contacts)
+        const newStatus = analytics.status.find(s => s.name === 'New');
+        if (newStatus) {
+          analytics.conversion = (newStatus.count / analytics.contacts) * 100;
         }
         
         // Update the campaign with the new analytics
