@@ -447,3 +447,16 @@ exports.updateUserIntegrationCreds = async (req, res) => {
     }
 };
 
+exports.getCampaignIntegrationData = async (req, res) => {
+    try {
+        const id = req.params.id;
+        const campaignData = await CampaignModel.findById(id);
+        if(campaignData?.attributes?.isFacebookIntegrated)
+            return res.status(200).json({ pixelId: campaignData.attributes.facebook?.pixelId, status: 200 });
+        else
+            return res.status(404).json({ pixelId: null, message: "No facebook integration exists", status: 404 });
+    } catch (error) {
+        logger.error(error);
+        return res.status(500).json({ message: 'Internal server error', status: 500 });
+    }
+};
