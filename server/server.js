@@ -69,11 +69,11 @@ app.use('/page', PageRoute);
 const UserResponseRoute = require('./routes/campaignUserResponse.route');
 app.use('/userResponse', UserResponseRoute);
 
-app.use(verifyToken);
-
 //Campaign route
 const CampaignRoute = require('./routes/campaign.route');
 app.use('/campaign', CampaignRoute);
+
+app.use(verifyToken);
 
 //Template route
 const TemplateRoute = require('./routes/template.route');
