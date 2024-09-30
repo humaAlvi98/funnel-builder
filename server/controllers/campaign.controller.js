@@ -5,6 +5,7 @@ const WorkspaceModel = require('../models/workspace');
 const CompanyModel = require('../models/company');
 const logger = require('../config/logger');
 const { updateCompanyUsage, decrementCompanyUsage } = require('../utils/helpers/updateCompany');
+const CampaignMetaDataModel = require('../models/campaignMetaData');
 
 exports.getAll = async (req, res) => {
     try {
@@ -106,7 +107,8 @@ exports.getById = async (req, res) => {
          {
             path: 'company'
          }
-        ]);
+        ])
+        .select('-attributes.facebook -attributes.tiktok'); // Exclude specific attributes
         if(!campaign){
             return res.status(404).json({ message: 'Campaign not found.', status: 404});
         }
@@ -257,7 +259,9 @@ exports.getCampaignsByCompany = async (req, res) => {
          {
             path: 'company'
          }
-        ]);
+        ])
+        .select('-attributes.facebook -attributes.tiktok'); // Exclude specific attributes
+
         if(!campaign){
             return res.status(404).json({ message: 'Campaign not found.', status: 404});
         }
@@ -280,7 +284,9 @@ exports.getPublishedCampaign = async (req, res) => {
          {
             path: 'company'
          }
-        ]);
+        ])
+        .select('-attributes.facebook -attributes.tiktok'); // Exclude specific attributes
+
         if(!campaign || campaign?.status === 'draft'){
             return res.status(404).json({ message: 'Campaign not found.', status: 404});
         }
@@ -300,7 +306,9 @@ exports.getAllCampaignPages = async (req, res) => {
             path: 'pages',
             select: '_id name order id' 
          }
-        ]);
+        ])
+        .select('-attributes.facebook -attributes.tiktok'); // Exclude specific attributes
+
         if(!campaign){
             return res.status(404).json({ message: 'Campaign not found.', status: 404});
         }
@@ -390,3 +398,52 @@ exports.addCampaignToFavorite = async (req, res) => {
         res.status(500).json({message: 'Internal server error', status: 500}); 
     }
 };
+
+//add and update user integrations credentials
+exports.updateUserIntegrationCreds = async (req, res) => {
+    try {
+        if (req.body === null || Object.keys(req.body).length === 0) {
+            return res.status(400).send({ message: "Body cannot be empty.", status: 400 });
+        }
+
+        const id = req.params.id;
+        let bodyData = req.body;
+
+        // Dynamically set the updateField
+        let updateField, secondUpdateField;
+        switch (bodyData.name) {
+            case 'tiktok':
+                updateField = 'attributes.tiktok';
+                secondUpdateField = 'attributes.isTiktokIntegrated';
+                break;
+            case 'facebook':
+                updateField = 'attributes.facebook';
+                secondUpdateField = 'attributes.isFacebookIntegrated';
+                break;
+            default:
+                return res.status(400).send({ message: 'Unknown integration name.', status: 400 });
+        }
+
+        const data = await CampaignModel.findByIdAndUpdate(
+            id,
+            {
+                $set: 
+                { 
+                    [updateField]: bodyData,
+                    [secondUpdateField]: true
+                }
+            },
+            { new: true, upsert: false }  // `upsert: false` prevents creating new documents if `id` doesn't exist
+        );
+
+        if (!data) {
+            return res.status(404).send({ message: 'Campaign not found.', status: 404 });
+        } else {
+            return res.send({ message: "Campaign integration creds updated successfully.", status: 200 });
+        }
+    } catch (error) {
+        logger.error(error);
+        return res.status(500).json({ message: 'Internal server error', status: 500 });
+    }
+};
+

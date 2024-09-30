@@ -14,4 +14,6 @@ router.patch('/publish/:id', CampaignController.publishCampaign);
 router.get('/getByCompanyId/:id', CampaignController.getCampaignsByCompany);
 router.get('/getCampaignPages/:id', CampaignController.getAllCampaignPages);
 router.patch('/markFavorite/:id', CampaignController.addCampaignToFavorite);
+router.patch('/updateIntegrationCreds/:id', CampaignController.updateUserIntegrationCreds);
+
 module.exports = router;

@@ -91,6 +91,10 @@ app.use('/workspace', WorkspaceRoute);
 const CompanyRoute = require('./routes/company.route');
 app.use('/company', CompanyRoute);
 
+//CampaignIntegration route
+const CampaignIntegrationRoute = require('./routes/campaignIntegration.route');
+app.use('/campaignIntegration', CampaignIntegrationRoute);
+
 app.use((req, res, next) => {
   res.status(404).json({
     error: 'API not found',
