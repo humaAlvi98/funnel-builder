@@ -1,8 +1,9 @@
 const CampaignIntegrationController = require('../controllers/campaignIntegration.controller');
 const express = require('express')
 const router = express.Router();
+const verifyToken = require('../middlewares/auth');
 
-router.post('/saveCustomActions/:id', CampaignIntegrationController.saveCustomActions);
-router.get('/getAllEventsList/:id', CampaignIntegrationController.getAllEventsData);
+router.get('/getAllEventsList/:id', verifyToken, CampaignIntegrationController.getAllEventsData);
+router.post('/sendMetaEvent', CampaignIntegrationController.sendEvent);
 
 module.exports = router;

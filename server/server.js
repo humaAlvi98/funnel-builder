@@ -73,6 +73,10 @@ app.use('/userResponse', UserResponseRoute);
 const CampaignRoute = require('./routes/campaign.route');
 app.use('/campaign', CampaignRoute);
 
+//CampaignIntegration route
+const CampaignIntegrationRoute = require('./routes/campaignIntegration.route');
+app.use('/campaignIntegration', CampaignIntegrationRoute);
+
 app.use(verifyToken);
 
 //Template route
@@ -90,10 +94,6 @@ app.use('/workspace', WorkspaceRoute);
 //Auth route
 const CompanyRoute = require('./routes/company.route');
 app.use('/company', CompanyRoute);
-
-//CampaignIntegration route
-const CampaignIntegrationRoute = require('./routes/campaignIntegration.route');
-app.use('/campaignIntegration', CampaignIntegrationRoute);
 
 app.use((req, res, next) => {
   res.status(404).json({

@@ -6,6 +6,7 @@ const CompanyModel = require('../models/company');
 const logger = require('../config/logger');
 const { updateCompanyUsage, decrementCompanyUsage } = require('../utils/helpers/updateCompany');
 const CampaignMetaDataModel = require('../models/campaignMetaData');
+const { saveCustomActions } = require('../utils/helpers/customActions');
 
 exports.getAll = async (req, res) => {
     try {
@@ -86,8 +87,8 @@ exports.createCampaign = async (req, res) => {
             }
         }  
 
+        const customActionsResponse = await saveCustomActions(newCampaign._id);
         let campaignData = await CampaignModel.findById(newCampaign._id).populate([{ path: 'pages'}]).lean();
-     
             
         res.status(200).json({ message: "Campaign created successfully. ", data: campaignData, status: 200});
 
@@ -156,6 +157,10 @@ exports.deleteCampaign = async (req,res) => {
                 if(company){
                     await CampaignModel.deleteOne({_id: id});
                     const workspace = await WorkspaceModel.findOneAndUpdate({ 'campaigns': id }, { $pull: { campaigns: id } }, { new: true });
+                    //remove campaign from campaignMetadata
+                    await CampaignMetaDataModel.deleteMany({ 'campaign': id });
+                
+                    res.send({ message: "Campaign deleted successfully.", status: 200})
                 }
             } catch (error) {
                 throw new Error(error.message);
@@ -203,7 +208,8 @@ exports.deleteCampaignPage = async (req, res) => {
             });
         }else{
             await PageModel.deleteOne({_id: id});
-            await CampaignModel.updateOne({pages: id }, { $pull: { pages: id } });
+            const campaign = await CampaignModel.updateOne({pages: id }, { $pull: { pages: id } });
+            const customActionsResponse = await saveCustomActions(campaign?._id)
             res.send({ message: "Campaign page deleted successfully.", status: 200})
         }
     } catch (error) {
@@ -241,6 +247,7 @@ exports.addCampaignPage = async (req, res) => {
           { _id: campaignId },
           { $push: { pages: newPage._id } }
         );
+        const customActionsResponse = await saveCustomActions(campaignId)
         res.send({ message: "Campaign page added successfully.", page: newPage, status: 200})
     } catch (error) {
         logger.error(error);

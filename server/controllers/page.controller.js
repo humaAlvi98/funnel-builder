@@ -3,6 +3,7 @@ const logger = require("../config/logger");
 const mongoose = require("mongoose");
 const CampaignModel = require("../models/campaign");
 import nanoid from 'nanoid-esm';  // Use dynamic import
+const { saveCustomActions } = require('../utils/helpers/customActions');
 
 exports.create = async (req, res) => {
     const data = req.body;
@@ -80,8 +81,9 @@ exports.updatePage = async (req, res) => {
         { $set: bodyData },
         { new: true }
         );
-    
+        
         if (updatedPage) {
+            const customActionsResponse = await saveCustomActions(campaignId)
             return res.status(200).send({ message: 'Page updated successfully', status: 200 });
         } else {
             return res.status(500).send({ message: 'Error updating the page', status: 500 });
