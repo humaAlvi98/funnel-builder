@@ -49,13 +49,27 @@ async function retrieveCustomActions(campaign) {
                                 obj[key].forEach(button => {
                                     customActions.push({
                                         label: button.label,
-                                        href: button.href,
-                                        pageId: page._id,
                                         pageCustomId: page.id,
                                         type: 'button'
                                     });
                                 });
-                            } else if (typeof obj[key] === 'object') {
+                            }else if( key === 'type' && obj[key]=== 'Video'){
+                                if (obj.props && obj.props.src) {
+                                    customActions.push({
+                                        src: obj.props.src,
+                                        type: 'video'
+                                    });
+                                }
+                            } 
+                            else if( key === 'type' && obj[key]=== 'Form'){
+                                if (obj.props && obj.props.Heading) {
+                                    customActions.push({
+                                        src: obj.props.Heading,
+                                        type: 'form'
+                                    });
+                                }
+                            } 
+                            else if (typeof obj[key] === 'object') {
                                 // Recursively search for 'buttons' in nested objects
                                 findButtons(obj[key]);
                             }
