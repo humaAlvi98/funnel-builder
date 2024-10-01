@@ -454,7 +454,7 @@ exports.updateUserIntegrationCreds = async (req, res) => {
     }
 };
 
-exports.getCampaignIntegrationData = async (req, res) => {
+exports.getCampaignPixelIds = async (req, res) => {
     try {
         let tiktokData = null;
         const id = req.params.id;
@@ -465,6 +465,21 @@ exports.getCampaignIntegrationData = async (req, res) => {
         }
         if(campaignData?.attributes?.isFacebookIntegrated)
             return res.status(200).json({ pixelId: campaignData.attributes.facebook?.pixelId, status: 200 });
+        else
+            return res.status(404).json({ pixelId: null, message: "No facebook integration exists", status: 404 });
+    } catch (error) {
+        logger.error(error);
+        return res.status(500).json({ message: 'Internal server error', status: 500 });
+    }
+};
+
+exports.getCampaignFacebookData = async (req, res) => {
+    try {
+        const id = req.params.id;
+        const campaignData = await CampaignModel.findById(id);
+
+        if(campaignData?.attributes?.isFacebookIntegrated)
+            return res.status(200).json({ data: campaignData.attributes.facebook?.integrationData, status: 200 });
         else
             return res.status(404).json({ pixelId: null, message: "No facebook integration exists", status: 404 });
     } catch (error) {

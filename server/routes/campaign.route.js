@@ -16,6 +16,7 @@ router.get('/getByCompanyId/:id',verifyToken, CampaignController.getCampaignsByC
 router.get('/getCampaignPages/:id',verifyToken, CampaignController.getAllCampaignPages);
 router.patch('/markFavorite/:id',verifyToken, CampaignController.addCampaignToFavorite);
 router.patch('/updateIntegrationCreds/:id',verifyToken, CampaignController.updateUserIntegrationCreds);
-router.get('/getCampaignIntegrationData/:id', CampaignController.getCampaignIntegrationData);
+router.get('/getCampaignIntegrationData/:id', CampaignController.getCampaignPixelIds);
+router.get('/getCampaignFbData/:id',verifyToken, CampaignController.getCampaignFacebookData);
 
 module.exports = router;
