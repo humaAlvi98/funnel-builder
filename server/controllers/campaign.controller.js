@@ -456,8 +456,13 @@ exports.updateUserIntegrationCreds = async (req, res) => {
 
 exports.getCampaignIntegrationData = async (req, res) => {
     try {
+        let tiktokData = null;
         const id = req.params.id;
         const campaignData = await CampaignModel.findById(id);
+
+        if(campaignData?.attributes?.isTiktokIntegrated){
+            tiktokPixelId = campaignData.attributes.tiktok?.pixelId
+        }
         if(campaignData?.attributes?.isFacebookIntegrated)
             return res.status(200).json({ pixelId: campaignData.attributes.facebook?.pixelId, status: 200 });
         else

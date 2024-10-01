@@ -3,6 +3,7 @@ const CampaignModel = require('../models/campaign');
 const PageModel = require('../models/page');
 const logger = require('../config/logger');
 const fbEvents = require('../utils/helpers/metaPixelEventsList');
+const tiktokEvents = require('../utils/helpers/tiktokPixelEventsList');
 const axios = require('axios');
 const crypto = require('crypto');
 
