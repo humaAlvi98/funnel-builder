@@ -106,3 +106,86 @@ function hashData(data) {
 const hashUserData = (data) => {
     return crypto.createHash('sha256').update(data).digest('hex');
 };
+
+exports.isCustomActionMapped = async (req, res) => {
+    try {
+        const id = req.params.id;   //campaign id    
+        if (req.body === null || Object.keys(req.body).length === 0) {
+            return res.status(400).send({ message: "Body cannot be empty.", status: 400 });
+        }
+
+        const type = req.body.type;
+        const src = req.body.src;
+
+        const campaignData = await CampaignModel.findById(id);
+
+        if(campaignData?.attributes?.isFacebookIntegrated === false){
+            return res.status(404).send({ message: 'Campaign is not integrated with facebook.', status: 404 });
+        }
+        const campaignMeta = await CampaignMetaDataModel.findOne({ campaign: id });
+        if (!campaignMeta) {
+            return res.status(404).send({ message: 'Campaign not found', status: 404 });
+        }
+        let eventResponse = {};
+        let eventsArray = campaignData?.attributes?.facebook?.integrationData?.eventMappings || []; 
+        for (const element of campaignMeta.customActions) {
+            if(type === 'button'){
+                if (element.type == type && element.label == src) {
+                    eventResponse = await getMappedEvent(eventsArray, element.label)
+                    return res.status(200).json(eventResponse);
+                }
+            }
+            else if (element.type == type && element.src == src) {
+                console.log("hehene")
+                eventResponse = await getMappedEvent(eventsArray, element.src)
+                return res.status(200).json(eventResponse);
+            }
+        }
+        return res.status(200).json({  metaEvent: null, isMapped: false });
+    } catch (error) {
+        logger.error(error);
+        res.status(500).json({ message: 'Internal server error', status: 500 });
+    }
+};
+
+async function getMappedEvent(eventsArray, src) {
+    try {
+        let isMapped = false;
+        for( const element of eventsArray ) {
+            isMapped = compareSrc(element?.customElement, src);
+            if( isMapped ) {
+                return { metaEvent: element?.metaEvent, isMapped: isMapped };
+            }
+        }
+        return { metaEvent: null, isMapped: false };
+    } catch (error) {
+        logger.error(error);
+        return { metaEvent: null, isMapped: false };
+    }
+}
+
+function compareSrc(object, input) {
+
+    const objSrc = object.toLowerCase();
+    const inputSrc = input.toLowerCase();
+ 
+    // Function to extract the relevant part based on different cases
+    function extractRelevantPart(text) {
+        // Check if it's a button with the "- start page" pattern
+        if (text.includes('button') && text.includes('-')) {
+            const parts = text.split(/[:\-]/);
+            if (parts.length >= 2) {
+                return parts[1].trim();  // Get the part between colon and dash
+            }
+        } else {
+            // For other cases, extract the part after the colon
+            return text.split(':').slice(1).join(':').trim();
+        }
+        return text;
+    }
+    
+    const normalizedObjSrc = extractRelevantPart(objSrc);
+    const normalizedInputSrc = inputSrc;
+
+    return normalizedObjSrc === normalizedInputSrc;
+}

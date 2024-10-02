@@ -69,6 +69,30 @@ async function retrieveCustomActions(campaign) {
                                     });
                                 }
                             } 
+                            else if( key === 'type' && obj[key]=== 'Dropdown'){
+                                if (obj.props && obj.props.Heading) {
+                                    customActions.push({
+                                        src: obj.props.Heading,
+                                        type: 'dropdown'
+                                    });
+                                }
+                            } 
+                            else if( key === 'type' && obj[key]=== 'Choice'){
+                                if (obj.props && obj.props.Heading) {
+                                    customActions.push({
+                                        src: obj.props.Heading,
+                                        type: 'choice'
+                                    });
+                                }
+                            } 
+                            else if( key === 'type' && obj[key]=== 'Message'){
+                                if (obj.props && obj.props.Heading) {
+                                    customActions.push({
+                                        src: obj.props.Heading,
+                                        type: 'message'
+                                    });
+                                }
+                            } 
                             else if (typeof obj[key] === 'object') {
                                 // Recursively search for 'buttons' in nested objects
                                 findButtons(obj[key]);
@@ -82,7 +106,7 @@ async function retrieveCustomActions(campaign) {
             }
             customActions.push({
                 name: page?.name,
-                id: page.id,
+                src: page.id,
                 type: 'page'
             });
         }
