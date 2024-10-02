@@ -464,7 +464,7 @@ exports.getCampaignPixelIds = async (req, res) => {
             tiktokPixelId = campaignData.attributes.tiktok?.pixelId
         }
         if(campaignData?.attributes?.isFacebookIntegrated)
-            return res.status(200).json({ pixelId: campaignData.attributes.facebook?.pixelId, status: 200 });
+            return res.status(200).json({ pixelId: campaignData.attributes.facebook?.integrationData?.pixelId, status: 200 });
         else
             return res.status(404).json({ pixelId: null, message: "No facebook integration exists", status: 404 });
     } catch (error) {
