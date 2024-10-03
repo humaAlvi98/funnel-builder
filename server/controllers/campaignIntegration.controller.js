@@ -135,8 +135,10 @@ exports.isCustomActionMapped = async (req, res) => {
                     return res.status(200).json(eventResponse);
                 }
             } if(type === 'video'){
-                const baseInputSrc = src.split('?')[0];
-                if (element.type == type && element.src.includes(baseInputSrc)) {
+                let dbVideoUrlId = extractVideoId(element.src);
+                let inputVideoUrlId = extractVideoId(src); 
+                //console.log(dbVideoUrlId, inputVideoUrlId);
+                if (element.type == type && dbVideoUrlId == inputVideoUrlId) {
                     eventResponse = await getMappedEvent(eventsArray, element.src)
                     return res.status(200).json(eventResponse);
                 }
@@ -176,14 +178,13 @@ function compareSrc(object, input) {
  
     // Function to extract the relevant part based on different cases
     function extractRelevantPart(text) {
-        // Check if it's a button with the "- start page" pattern
         if (text.includes('button') && text.includes('-')) {
             const parts = text.split(/[:\-]/);
             if (parts.length >= 2) {
                 return parts[1].trim();  // Get the part between colon and dash
             }
         }
-         else {
+        else {
             // For other cases
             return text.split(':').slice(1).join(':').trim();
         }
@@ -191,9 +192,42 @@ function compareSrc(object, input) {
     }
     
     const normalizedObjSrc = extractRelevantPart(objSrc);
-      // Extract the base URL from the input by removing query parameters
-      const baseInputSrc = inputSrc.split('?')[0];
-      console.log("base..", baseInputSrc)
-      console.log(normalizedObjSrc)
-      return normalizedObjSrc.includes(baseInputSrc);
+    return normalizedObjSrc.includes(inputSrc);
+}
+
+function extractVideoId(url, platform) {
+    let videoId = '';
+
+    if (platform === 'youtube') {
+        const watchPattern = /watch\?v=([a-zA-Z0-9_-]+)/; // for db URLs
+        const embedPattern = /embed\/([a-zA-Z0-9_-]+)/; // for frontend input URLs
+
+        if (watchPattern.test(url)) {
+            videoId = url.match(watchPattern)[1];
+        } else if (embedPattern.test(url)) {
+            videoId = url.match(embedPattern)[1];
+        }
+    } else if (platform === 'vimeo') {
+        const vimeoPattern = /vimeo\.com\/(?:video\/|)(\d+)/;
+        videoId = url.match(vimeoPattern) ? url.match(vimeoPattern)[1] : '';
+    } else if (platform === 'dailymotion') {
+        const dailymotionPattern = /dailymotion\.com\/(?:video|hub)\/([^_]+)/;
+        videoId = url.match(dailymotionPattern) ? url.match(dailymotionPattern)[1] : '';
+    }else {
+        videoId = url;
+    }
+
+    return videoId;
+}
+
+function getPlatformFromUrl(url) {
+    if (url.includes('youtube.com') || url.includes('youtu.be')) {
+        return 'youtube';
+    } else if (url.includes('vimeo.com')) {
+        return 'vimeo';
+    } else if (url.includes('dailymotion.com')) {
+        return 'dailymotion';
+    } else {
+        return 'unknown';
+    }
 }
