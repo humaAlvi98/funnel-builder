@@ -56,7 +56,7 @@ exports.sendEvent = async (req, res) => {
                 const fbEventName = mappedEvents[event];
 
                 if(fbEventName){
-                    console.log("hello....")
+                  
                     const response = await axios.post(
                         `https://graph.facebook.com/v16.0/${pixelId}/events`,
                         {
@@ -134,9 +134,14 @@ exports.isCustomActionMapped = async (req, res) => {
                     eventResponse = await getMappedEvent(eventsArray, element.label)
                     return res.status(200).json(eventResponse);
                 }
+            } if(type === 'video'){
+                const baseInputSrc = src.split('?')[0];
+                if (element.type == type && element.src.includes(baseInputSrc)) {
+                    eventResponse = await getMappedEvent(eventsArray, element.src)
+                    return res.status(200).json(eventResponse);
+                }
             }
             else if (element.type == type && element.src == src) {
-                console.log("hehene")
                 eventResponse = await getMappedEvent(eventsArray, element.src)
                 return res.status(200).json(eventResponse);
             }
@@ -151,7 +156,7 @@ exports.isCustomActionMapped = async (req, res) => {
 async function getMappedEvent(eventsArray, src) {
     try {
         let isMapped = false;
-        for( const element of eventsArray ) {
+        for( const element of eventsArray) {
             isMapped = compareSrc(element?.customElement, src);
             if( isMapped ) {
                 return { metaEvent: element?.metaEvent, isMapped: isMapped };
@@ -177,15 +182,18 @@ function compareSrc(object, input) {
             if (parts.length >= 2) {
                 return parts[1].trim();  // Get the part between colon and dash
             }
-        } else {
-            // For other cases, extract the part after the colon
+        }
+         else {
+            // For other cases
             return text.split(':').slice(1).join(':').trim();
         }
         return text;
     }
     
     const normalizedObjSrc = extractRelevantPart(objSrc);
-    const normalizedInputSrc = inputSrc;
-
-    return normalizedObjSrc === normalizedInputSrc;
+      // Extract the base URL from the input by removing query parameters
+      const baseInputSrc = inputSrc.split('?')[0];
+      console.log("base..", baseInputSrc)
+      console.log(normalizedObjSrc)
+      return normalizedObjSrc.includes(baseInputSrc);
 }
