@@ -134,7 +134,8 @@ exports.isCustomActionMapped = async (req, res) => {
                     eventResponse = await getMappedEvent(eventsArray, element.label)
                     return res.status(200).json(eventResponse);
                 }
-            } if(type === 'video'){
+            } if(type === 'video' && element.type == type){
+                console.log(element.src)
                 let dbVideoPlatform = getPlatformFromUrl(element.src);
                 let inputVideoPlatform = getPlatformFromUrl(src);
                 let dbVideoUrlId = extractVideoId(element.src, dbVideoPlatform);
