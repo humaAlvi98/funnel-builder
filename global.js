@@ -7,7 +7,7 @@ const globals = {
     TEMP_TOKEN_SECRET : 'b392981cdb646a853374ba050da13665eb17e0e630dbd0594afd77d1e063bf3f0ccada96400e0fe5a4da46bd1d1ea7c99c36d802075e72a8244621fea231e67',
     STRIPE_API_KEY : 'sk_test_51PgP0oH1UvUvDShpLBNlU2OoD5wRsDbvjQb3sDuU1CBJVYyllHyHNeNMtyZzzXDQojoYx8DDKXP6YBhIRUyFPlUu00UwllXyyC',
     STRIPE_WEBHOOK_SECRET : 'whsec_lAq7GFi99I0And2PomMJzdHptriIT2bp',
-    APP_PASSWORD: 'bamjfmkkgyvtrjqu',
+    APP_PASSWORD: 'mmaecolrdfozjlez',
     RECIPIENT_EMAIL: 'ecomalgo@gmail.com',
     FIRST_FRONTEND_URL: 'http://192.168.0.13:3000',
     BACKEND_URL: 'http://192.168.0.13:5000',

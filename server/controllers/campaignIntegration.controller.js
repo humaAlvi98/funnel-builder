@@ -115,7 +115,7 @@ exports.isCustomActionMapped = async (req, res) => {
         }
 
         const type = req.body.type;
-        const src = req.body.src;
+        const src = req.body.src || req.body.label;
 
         const campaignData = await CampaignModel.findById(id);
 
@@ -135,8 +135,10 @@ exports.isCustomActionMapped = async (req, res) => {
                     return res.status(200).json(eventResponse);
                 }
             } if(type === 'video'){
-                let dbVideoUrlId = extractVideoId(element.src);
-                let inputVideoUrlId = extractVideoId(src); 
+                let dbVideoPlatform = getPlatformFromUrl(element.src);
+                let inputVideoPlatform = getPlatformFromUrl(src);
+                let dbVideoUrlId = extractVideoId(element.src, dbVideoPlatform);
+                let inputVideoUrlId = extractVideoId(src, inputVideoPlatform); 
                 //console.log(dbVideoUrlId, inputVideoUrlId);
                 if (element.type == type && dbVideoUrlId == inputVideoUrlId) {
                     eventResponse = await getMappedEvent(eventsArray, element.src)
@@ -190,7 +192,6 @@ function compareSrc(object, input) {
         }
         return text;
     }
-    
     const normalizedObjSrc = extractRelevantPart(objSrc);
     return normalizedObjSrc.includes(inputSrc);
 }

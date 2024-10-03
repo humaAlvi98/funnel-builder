@@ -162,9 +162,9 @@ async function updateStatus( campaign, newStatus, oldStatus) {
         }
       
         // Calculate the conversion rate (e.g., New / Total Contacts)
-        const newStatus = analytics.status.find(s => s.name === 'New');
-        if (newStatus) {
-          analytics.conversion = (newStatus.count / analytics.contacts) * 100;
+        const newStatus1 = analytics.status.find(s => s.name === 'New');
+        if (newStatus1) {
+          analytics.conversion = (newStatus1.count / analytics.contacts) * 100;
         }
         
         // Update the campaign with the new analytics
