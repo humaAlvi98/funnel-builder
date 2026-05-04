@@ -66,7 +66,6 @@ const PageRoute = require('./routes/page.route');
 app.use('/page', PageRoute);
 
 //User Response route
-
 const UserResponseRoute = require('./routes/campaignUserResponse.route');
 app.use('/userResponse', UserResponseRoute);
 
