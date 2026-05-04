@@ -3,7 +3,6 @@ const Company = require('../models/company');
 const logger = require('../config/logger');
 const { sendEmail } = require('../utils/helpers/sendEmail');
 const path = require('path');
-const globals = require('../../global');
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 
@@ -13,7 +12,7 @@ function generateResetToken(email) {
     };
 
     // Sign the token with a secret key and set an expiration time
-    const token = jwt.sign(payload, globals.JWT_SECRET, { expiresIn: '1h' }); // Expires in 1 hour
+    const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: '1h' }); // Expires in 1 hour
     return token;
 }
 
@@ -76,7 +75,7 @@ function getHtmlBody(resetToken, email){
         <h2 style="color: #333333;">Reset your password:</h2>
         <p>You've submitted a password change request. Click the link below to change your password:</p>
         <div style="text-align: center; margin: 20px 0;">
-            <a href="${globals.FIRST_FRONTEND_URL}/reset?token=${resetToken}&email=${email}" style="background-color: #3c79e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-size: 16px;">Change Password</a>
+            <a href="${process.env.FIRST_FRONTEND_URL}/reset?token=${resetToken}&email=${email}" style="background-color: #3c79e6; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-size: 16px;">Change Password</a>
         </div>
         <p>Yours securely,</p>
         <p>Funelia Team</p>
@@ -92,7 +91,7 @@ exports.verifyTokenAndResetPassword = async (req, res) => {
 
     try {
         // Verify the token
-        const decoded = jwt.verify(token, globals.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
         // Extract the email from the decoded token
         const email = decoded.email;

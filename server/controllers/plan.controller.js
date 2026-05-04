@@ -1,5 +1,4 @@
-const global = require('../../global');
-const stripe = require('stripe')(global.STRIPE_API_KEY);
+const stripe = require('stripe')(process.env.STRIPE_API_KEY);
 
 exports.getAllPlans = async (req, res) => {
   

@@ -2,11 +2,10 @@ const User = require("../models/user");
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const logger = require('../config/logger.js');
-const  global  = require("../../global.js");
 const validator = require('validator');
 const mongoSanitize = require('mongo-sanitize');
 const UserSession = require("../models/userSession.js");
-const stripe = require('stripe')(global.STRIPE_API_KEY);
+const stripe = require('stripe')(process.env.STRIPE_API_KEY);
 const Company  = require('../models/company.js');
 const WorkspaceModel = require('../models/workspace.js');
 
@@ -38,8 +37,8 @@ exports.signup = async (req, res) => {
             
             updatedBody.customerId = customer?.id;
             const newUser = await User.create(updatedBody);
-            const token = jwt.sign({ userId: newUser._id }, global.ACCESS_TOKEN_SECRET, {expiresIn: "1d"});
-            const refreshToken = jwt.sign({ userId: newUser._id }, global.REFRESH_TOKEN_SECRET, {expiresIn: "1d"});
+            const token = jwt.sign({ userId: newUser._id }, process.env.ACCESS_TOKEN_SECRET, {expiresIn: "1d"});
+            const refreshToken = jwt.sign({ userId: newUser._id }, process.env.REFRESH_TOKEN_SECRET, {expiresIn: "1d"});
            
             const session = new UserSession({token: token , user: newUser._id});
             await session.save();
@@ -98,8 +97,8 @@ exports.login = async (req, res) => {
           if (!isValidPassword) return res.status(400).json({ message: 'Invalid credentials.', status:400 });
       
           // Generate access and refresh token 
-          const token = jwt.sign({ userId: user._id }, global.ACCESS_TOKEN_SECRET, {expiresIn: "1d"});
-          const refreshToken = jwt.sign({ userId: user._id }, global.REFRESH_TOKEN_SECRET, {expiresIn: "1d"});
+          const token = jwt.sign({ userId: user._id }, process.env.ACCESS_TOKEN_SECRET, {expiresIn: "1d"});
+          const refreshToken = jwt.sign({ userId: user._id }, process.env.REFRESH_TOKEN_SECRET, {expiresIn: "1d"});
          
           await UserSession.deleteMany({ user: user._id })
           const session = new UserSession({token: token , user: user._id});
@@ -160,7 +159,7 @@ exports.verifyUserSession = async (req, res) => {
             req.token = bearerToken;
     
             try {
-                const decoded = jwt.verify(bearerToken, global.ACCESS_TOKEN_SECRET);
+                const decoded = jwt.verify(bearerToken, process.env.ACCESS_TOKEN_SECRET);
             
                 const session = await UserSession.findOne({ token: bearerToken });
                 if(session)

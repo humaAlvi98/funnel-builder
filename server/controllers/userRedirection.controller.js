@@ -1,7 +1,6 @@
 const User = require("../models/user.js");
 const jwt = require('jsonwebtoken');
 const logger = require('../config/logger.js');
-const  global  = require("../../global.js");
 const UserSession = require("../models/userSession.js");
 const Company = require("../models/company.js");
 const TemplateModel = require("../models/template.js");
@@ -17,11 +16,11 @@ exports.generateTempSessionId = async (req, res) => {
         const payload = {
             userId: req.body.userId,
             templateId: req.body.templateId,
-            redirectTo: `${global.SECOND_FRONTEND_URL}/redirect`
+            redirectTo: `${process.env.SECOND_FRONTEND_URL}/redirect`
         };
         const options = { expiresIn: '5m' }; // Token expires in 5 minutes
           
-        const token = jwt.sign(payload, global.TEMP_TOKEN_SECRET, options);
+        const token = jwt.sign(payload, process.env.TEMP_TOKEN_SECRET, options);
 
         return res.status(200).json({ token: token, status: 200 });
     } catch (error) {
@@ -37,7 +36,7 @@ exports.verifyRedirectedSession = async (req, res) => {
         }
         
         try {
-            const decoded = jwt.verify(token, global.TEMP_TOKEN_SECRET);
+            const decoded = jwt.verify(token, process.env.TEMP_TOKEN_SECRET);
             console.log(decoded)
             let templateId = decoded.templateId;
             const session = await UserSession.findOne({ user: decoded.userId });

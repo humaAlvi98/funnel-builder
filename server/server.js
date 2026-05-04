@@ -1,3 +1,4 @@
+require('dotenv').config();
 const express = require('express');
 require('./config/db').connect();
 const cors = require('cors');

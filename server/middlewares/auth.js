@@ -1,7 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require('../models/user.js');
 const Session = require('../models/userSession.js');
-const  global  = require("../../global.js")
 
 const verifyToken = async (req, res, next) => {
     const bearerHeader = req.headers['authorization'];
@@ -12,7 +11,7 @@ const verifyToken = async (req, res, next) => {
         req.token = bearerToken;
 
         try {
-            const decoded = jwt.verify(bearerToken, global.ACCESS_TOKEN_SECRET);
+            const decoded = jwt.verify(bearerToken, process.env.ACCESS_TOKEN_SECRET);
         
              const session = await Session.findOne({ token: bearerToken });
             if(session)

@@ -1,7 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require('../models/user.js');
 const Session = require('../models/userSession.js');
-const  global  = require("../../global.js")
 const logger = require("../config/logger.js");
 const Company = require("../models/company.js");
 const { getCompanyFunnelsLimit } = require("../utils/helpers/companyFunnelsLimit.js")

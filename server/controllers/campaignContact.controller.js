@@ -4,7 +4,6 @@ const Campaign = require('../models/campaign');
 const mongoose = require('mongoose');
 const CampaignUserResponse = require('../models/campaignUserResponse');
 const { sendEmail } = require('../utils/helpers/sendEmail');
-const globals = require('../../global');
 const path = require('path');
 const Company = require('../models/company');
 
@@ -246,7 +245,7 @@ function getEmailBody(campaignContact, campaignUserResponse, campaign) {
     
     const filePath = path.join(publicDir, 'appLogo.jpg');
     const imageUrl = 'https://i.imgur.com/CauPncT.png'
-    const perspectiveUrl = globals.FIRST_FRONTEND_URL + '/settings';
+    const perspectiveUrl = process.env.FIRST_FRONTEND_URL + '/settings';
     const emailBody = 
     `<div style="font-family: Arial, sans-serif; color: #333333; line-height: 1.6; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #dddddd; border-radius: 10px;">
         <div style="text-align: center; margin-bottom: 30px;">
@@ -282,7 +281,7 @@ function getEmailBody(campaignContact, campaignUserResponse, campaign) {
         ${dynamicContent}
     
         <div style="text-align: center; margin-top: 40px;">
-            <a href="${globals.FIRST_FRONTEND_URL}" style="background-color: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-size: 16px;">View More</a>
+            <a href="${process.env.FIRST_FRONTEND_URL}" style="background-color: #007bff; color: white; padding: 12px 24px; text-decoration: none; border-radius: 5px; font-size: 16px;">View More</a>
         </div>
     
         <p style="margin-top: 40px; text-align: center; font-size: 14px; color: #999;">

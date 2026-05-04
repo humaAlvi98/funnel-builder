@@ -1,9 +1,8 @@
 const mongoose = require('mongoose');
-const global = require('../../../global');
 require('../../config/db').connect();
 const User = require('../../models/user');
 const Company = require('../../models/company');
-const stripe = require('stripe')(global.STRIPE_API_KEY);
+const stripe = require('stripe')(process.env.STRIPE_API_KEY);
 const funnelLimits = require('../helpers/plansMapping');
 
 async function addFunnelLimit() {

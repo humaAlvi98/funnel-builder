@@ -1,5 +1,4 @@
 const nodemailer = require('nodemailer');
-const globals = require('../../../global');
 
 async function sendEmail(data) {
   try {
@@ -8,12 +7,12 @@ async function sendEmail(data) {
       port: 587,
       secure: false, // Set to true for SSL/TLS, false for STARTTLS
       auth: {
-        user: globals.RECIPIENT_EMAIL,
-        pass: globals.APP_PASSWORD, // Your email password or an application-specific password
+        user: process.env.RECIPIENT_EMAIL,
+        pass: process.env.APP_PASSWORD,
       },
     });
     const mailOptions = {
-        from: globals.RECIPIENT_EMAIL, // Sender email address
+        from: process.env.RECIPIENT_EMAIL,
         to: data.receiverEmail, // Receiver email address
         subject: data.subject, // Email subject
         text: "", // Plain text body

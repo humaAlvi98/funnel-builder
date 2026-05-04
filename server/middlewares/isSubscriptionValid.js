@@ -1,7 +1,6 @@
 const jwt = require("jsonwebtoken");
 const User = require('../models/user.js');
 const Session = require('../models/userSession.js');
-const  global  = require("../../global.js")
 const logger = require("../config/logger.js");
 
 const isSubscriptionValid = async (req, res, next) => {
